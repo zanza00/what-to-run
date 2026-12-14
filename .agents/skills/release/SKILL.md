@@ -22,7 +22,7 @@ moved; step 4 marks the point of no return.
 | Release assets | `checksums.txt`, 4 tarballs, 2 Windows zips, 2 `.deb` files, 2 `.rpm` files, 2 `.pkg.tar.zst` files (13 total) |
 | Version string | `wtr --version` prints `wtr X.Y.Z` in released binaries, `wtr vX.Y.Z-N-g…` from `task build` |
 | Nix | the `version` attribute in `flake.nix`, bumped with the tag and checked by the validate job; the flake builds the default branch; the `nix install` workflow proves the user install path on Linux and Apple silicon, on the cut head before the tag (step 4) |
-| Darwin test | the darwin leg of the `test` matrix runs only on the cut pull request and on a `ci` dispatch with `darwin=true`; the macOS arm64 pool can queue the leg for tens of minutes and cancel it before a runner takes it (step 4) |
+| Darwin test | the darwin leg of the `test` matrix runs only on the cut pull request and on a `ci` dispatch with `darwin=true` (step 4) |
 | Homebrew | formula `Formula/what-to-run.rb` in `zanza00/homebrew-tap` |
 | Scoop | `bucket/what-to-run.json` in `zanza00/scoop-bucket` |
 | WinGet | `manifests/z/zanza00/WhatToRun/<version>` in `microsoft/winget-pkgs`, through a pull request from `zanza00/winget-pkgs` |
@@ -235,6 +235,8 @@ release carry them.
 If the local or remote tag already exists, stop: a tag is never moved or
 force-pushed. See `references/recovery.md` if it belongs to a failed or
 published release.
+
+This step is done when `git ls-remote --tags origin` lists `refs/tags/vX.Y.Z`.
 
 ## 5. Watch the workflow
 

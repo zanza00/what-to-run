@@ -28,10 +28,10 @@ When adding a task source, add one row to `docs/task-sources.md` and one bullet 
 section on top, one section per released version, and entries grouped under
 `### Added`, `### Changed`, `### Fixed` and `### Removed`.
 
-The contributor rule lives in [Development](docs/development.md#changelog): a
-pull request that changes a watched path adds its entry under `[Unreleased]`
-in the same pull request. The `release` skill cuts `[Unreleased]` into the
-released version section, so never add news to a released section.
+The same-PR rule and the watched paths live in
+[Development](docs/development.md#changelog). The `release` skill cuts
+`[Unreleased]` into the released version section, so never add news to a
+released section.
 
 Write entries like the existing ones:
 

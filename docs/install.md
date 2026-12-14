@@ -13,6 +13,7 @@ installation.
 | [dnf](#dnf) | Fedora, RHEL and derivatives | see [dnf](#dnf) |
 | [pacman](#arch-linux) | Arch Linux | see [pacman](#arch-linux) |
 | [Scoop](#scoop) | Windows | see [Scoop](#scoop) |
+| [WinGet](#winget) | Windows | `winget install zanza00.WhatToRun` |
 
 ## Homebrew
 
@@ -189,6 +190,16 @@ rights and supports ARM64:
 ```powershell
 scoop bucket add zanza00 https://github.com/zanza00/scoop-bucket
 scoop install zanza00/what-to-run
+```
+
+## WinGet
+
+Windows 10 and 11 ship [WinGet](https://github.com/microsoft/winget-cli) with
+App Installer, so nothing extra is needed; the package installs `wtr` with a
+native ARM64 build on Windows on ARM:
+
+```powershell
+winget install zanza00.WhatToRun
 ```
 
 ## Release files

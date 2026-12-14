@@ -294,9 +294,7 @@ Treat a `FAIL` as a real problem even when the workflow is green: the
 verifier, not the workflow, is the source of truth for every channel. For a
 failing channel, inspect the `publish` step of the run, or the `repo-arch`
 job when the pacman repository is the failing channel, then follow section 5
-of `references/recovery.md`. When the first WinGet manifest is merged, add
-the WinGet section to `docs/install.md` and the one-liner to `README.md`;
-until then, leave WinGet out of both. This step is done when the verifier
+of `references/recovery.md`. This step is done when the verifier
 prints `N checks, 0 failed` and no `warn` is left; a `pending` WinGet review
 may still be open.
 

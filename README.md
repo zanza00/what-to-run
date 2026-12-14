@@ -31,8 +31,13 @@ With [mise](https://mise.jdx.dev/) instead:
 mise use -g github:zanza00/what-to-run
 ```
 
-For npm, Nix, apt, dnf, pacman, Scoop or WinGet, see
-[Installation](docs/install.md).
+With WinGet on Windows:
+
+```powershell
+winget install zanza00.WhatToRun
+```
+
+For npm, Nix, apt, dnf, pacman or Scoop, see [Installation](docs/install.md).
 
 ### Set up the widget
 

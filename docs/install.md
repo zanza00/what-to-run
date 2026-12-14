@@ -42,7 +42,8 @@ npm install -g what-to-run
 ```
 
 npm puts `wtr` in the global bin directory. Run `npm prefix -g` to see where.
-npm is the shortest path on Windows, because it needs no other package manager.
+npm needs Node.js 22 or later. On Windows, [WinGet](#winget) installs `wtr`
+without another runtime.
 
 To run `wtr` without installing it:
 
@@ -194,13 +195,17 @@ scoop install zanza00/what-to-run
 
 ## WinGet
 
-Windows 10 and 11 ship [WinGet](https://github.com/microsoft/winget-cli) with
-App Installer, so nothing extra is needed; the package installs `wtr` with a
-native ARM64 build on Windows on ARM:
+Windows 11 and current Windows 10 builds ship
+[WinGet](https://github.com/microsoft/winget-cli) with App Installer, so
+nothing extra is needed there. On an older build, or on Windows Server,
+install [App Installer](https://aka.ms/getwinget) first.
 
 ```powershell
 winget install zanza00.WhatToRun
 ```
+
+The package installs the `wtr` command, with a native ARM64 build on Windows
+on ARM.
 
 ## Release files
 

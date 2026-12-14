@@ -12,8 +12,8 @@ installation.
 | [apt](#apt) | Debian, Ubuntu | see [apt](#apt) |
 | [dnf](#dnf) | Fedora, RHEL and derivatives | see [dnf](#dnf) |
 | [pacman](#arch-linux) | Arch Linux | see [pacman](#arch-linux) |
-| [Scoop](#scoop) | Windows | see [Scoop](#scoop) |
 | [WinGet](#winget) | Windows | `winget install zanza00.WhatToRun` |
+| [Scoop](#scoop) | Windows | see [Scoop](#scoop) |
 
 ## Homebrew
 
@@ -41,9 +41,9 @@ With [Node.js](https://nodejs.org/) 22 or later:
 npm install -g what-to-run
 ```
 
-npm puts `wtr` in the global bin directory. Run `npm prefix -g` to see where.
-npm needs Node.js 22 or later. On Windows, [WinGet](#winget) installs `wtr`
-without another runtime.
+npm puts `wtr` in the global bin directory (run `npm prefix -g` to see
+where). On Windows, [WinGet](#winget) installs `wtr` without a Node.js
+runtime.
 
 To run `wtr` without installing it:
 
@@ -183,6 +183,19 @@ sudo pacman -Syu what-to-run
 The repository serves one database per architecture, like the official
 repositories, so pacman expands `$arch`.
 
+## WinGet
+
+Windows 11 and current Windows 10 builds include
+[WinGet](https://github.com/microsoft/winget-cli) through App Installer. On
+older Windows builds or Windows Server, install
+[App Installer](https://aka.ms/getwinget) first.
+
+```powershell
+winget install zanza00.WhatToRun
+```
+
+The package installs the `wtr` command with native x64 and ARM64 builds.
+
 ## Scoop
 
 On Windows, [Scoop](https://scoop.sh/) installs per user without administrator
@@ -193,29 +206,16 @@ scoop bucket add zanza00 https://github.com/zanza00/scoop-bucket
 scoop install zanza00/what-to-run
 ```
 
-## WinGet
-
-Windows 11 and current Windows 10 builds ship
-[WinGet](https://github.com/microsoft/winget-cli) with App Installer, so
-nothing extra is needed there. On an older build, or on Windows Server,
-install [App Installer](https://aka.ms/getwinget) first.
-
-```powershell
-winget install zanza00.WhatToRun
-```
-
-The package installs the `wtr` command, with a native ARM64 build on Windows
-on ARM.
-
 ## Release files
 
 Every [release](https://github.com/zanza00/what-to-run/releases) attaches one
 package or archive per platform. File names follow
 `what-to-run_<version>_<os>_<arch>.<ext>`, for example
-`what-to-run_0.9.0_linux_amd64.tar.gz`. The architecture names are the Go
-names `amd64` and `arm64`. On Linux, `uname -m` prints `x86_64` or `aarch64`
-instead, so download the `amd64` file on an Intel machine and the `arm64`
-file on an ARM machine.
+`what-to-run_0.9.0_linux_amd64.tar.gz`. Archives use `.tar.gz` on macOS and
+Linux, and `.zip` on Windows. The architecture names are the Go names `amd64`
+and `arm64`. On Linux, `uname -m` prints `x86_64` or `aarch64` instead, so
+download the `amd64` file on an Intel machine and the `arm64` file on an ARM
+machine.
 
 ## Next steps
 

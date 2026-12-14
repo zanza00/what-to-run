@@ -70,7 +70,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `pipenv run <name>` runs it either way. A table of any other shape stays
   out of the list.
 - Added WinGet as an install channel: `winget install zanza00.WhatToRun`
-  installs `wtr` with a native ARM64 build.
+  installs `wtr` on Windows with native x64 and ARM64 builds.
 
 ### Changed
 

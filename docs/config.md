@@ -13,8 +13,7 @@ The global file is `$XDG_CONFIG_HOME/what-to-run/config.toml`. When
 - `~/Library/Application Support/what-to-run/config.toml` on macOS
 - `%AppData%\what-to-run\config.toml` on Windows
 
-You can also pick and save `theme` directly from the picker (see
-[Themes](#themes)).
+You can also pick and save a `theme` from the picker (see [Themes](#themes)).
 
 ```toml
 # UI theme (global file only).
@@ -82,7 +81,7 @@ The path must be absolute or start with `~`. `wtr` resolves symlinks before
 matching, and when multiple entries match the current directory, the deepest
 path wins.
 
-On Windows, wrap the path in single quotes so backslashes are not parsed as TOML
+On Windows, wrap the path in single quotes so TOML does not parse backslashes as
 escapes:
 
 ```toml

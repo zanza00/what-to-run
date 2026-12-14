@@ -95,3 +95,6 @@ it was true at.
   ID-keyed `sourceByID`, and the positionally-intended cases keep their
   indices with comments — the tables keep asserting exactly what they
   asserted, with the production diff empty by gate.
+- [winget-install-channel](winget-install-channel.md) — the WinGet channel
+  (2026-12-14): the hand-opened first package, the pipeline that takes over,
+  the pending state and the stale fork.

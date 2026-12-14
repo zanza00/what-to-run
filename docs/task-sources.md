@@ -43,18 +43,19 @@ them with `&&` unless `scripts-descriptions` sets a custom description.
 ## Taskfiles
 
 `wtr` follows local file and directory `includes` recursively. Included tasks
-use `<include>:<task>` unless the include sets `flatten: true`. Internal tasks,
-internal includes, remote includes and templated include paths are skipped.
+use `<include>:<task>` unless the include sets `flatten: true`. `wtr` skips
+internal tasks, internal includes, remote includes and templated include paths.
 
 ## justfiles
 
 `wtr` follows local `import`s and `mod` modules recursively. Module recipes are
-listed as `module::recipe`. Private recipes (`_` prefix or `[private]`) and
-aliases are hidden, and recipes with parameters run with their default values.
+listed as `module::recipe`. `wtr` hides private recipes (`_` prefix or
+`[private]`) and aliases, and runs recipes with parameters using their default
+values.
 
 ## Poe tasks
 
-Tasks of every poe type are listed: strings, arrays and the typed tables. A
+The picker lists tasks of every poe type: strings, arrays and typed tables. A
 task's `help` is its description. Without one, the body shows as text, such
 as the command, the shell line or the Python reference. Tasks with a `_`
 prefix stay hidden, as in poe's own listing.
@@ -64,7 +65,7 @@ level or under `[tool.poe.tasks]`.
 
 ## PDM scripts
 
-Scripts of every pdm shape are listed: strings and the `cmd`, `shell`, `call`
+The picker lists scripts of every pdm shape: strings and `cmd`, `shell`, `call`
 and `composite` tables. A `cmd` given as an array joins with a space, because
 pdm splits one command across it. A script's `help` is its description.
 Without one, the body shows as text. The shared-options `_` key and scripts
@@ -72,14 +73,14 @@ with a `_` prefix stay hidden, as in pdm's own listing.
 
 ## taskipy tasks
 
-Both taskipy shapes are listed: strings and the `cmd`/`help` tables. A task's
+The picker lists both taskipy shapes: strings and `cmd`/`help` tables. A task's
 `help` is its description. Without one, the command shows as text. The
 `[tool.taskipy.variables]` and `[tool.taskipy.settings]` tables declare no
 tasks.
 
 ## Hatch scripts
 
-Every script is listed as `<env>:<script>`, because two environments can
+The picker lists each script as `<env>:<script>`, because two environments can
 declare the same script name. The environment's `description` describes its
 scripts. Without one, the script shows as text, and an array script joins its
 commands. Environments named with the `hatch-` prefix,
@@ -92,8 +93,8 @@ The source prefers `tox.ini`, then `setup.cfg`, then `pyproject.toml`, then
 `tox.toml`, the order that the tox reference documents. The two INI files are
 the deprecated format, but they hold most existing projects.
 
-Every environment of `env_list` and of the `[tool.tox.env]` tables is listed
-and runs with `tox run -e <env>`. A `tox.toml` holds the same tables without
+The picker lists every environment from `env_list` and `[tool.tox.env]` tables
+and runs it with `tox run -e <env>`. A `tox.toml` holds the same tables without
 the `tool.tox` prefix. An environment's `description` is its description.
 Without one, its first command shows as text. Names with template braces stay
 hidden, because they expand at run time.
@@ -113,7 +114,7 @@ base the same way.
 
 ## Pipenv scripts
 
-Every script of the `[scripts]` section is listed with the command
+The picker lists every script in `[scripts]` with the command
 `pipenv run <name>`, which puts it inside the virtual environment of the
 project. A Pipfile has no description field, so the body of a script shows as
 text: the command for a string, the commands joined with `&&` for an array,

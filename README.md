@@ -4,39 +4,50 @@
 
 A task picker for the commands you can never remember.
 
-![Ctrl-O opens the task picker. Typing "buld" filters down to make build with fuzzy matching. Pressing enter runs it](docs/images/what-to-run.gif)
+[Install](#install) · [Widget setup](#set-up-the-widget) · [Task sources](#task-sources) · [Configuration](#configuration)
+
+![ctrl-o opens the picker, typing "buld" fuzzy-matches make build, and enter runs it.](docs/images/what-to-run.gif)
 
 </div>
 
-## Why
+`wtr` finds all the tasks declared in your repository and opens them in a fuzzy
+picker from your shell prompt. Because the shell executes the command itself,
+your environment, prefix variables, and command history stay intact.
 
-I built `what-to-run` because I kept opening project files just to check what a
-project could run. It discovers those tasks and makes them available from one
-key. It is a **shell widget** first: selected commands run through your shell
-and stay in your terminal history.
+| Key or scope | What it does |
+| --- | --- |
+| `ctrl-o` | Opens the inline picker below your prompt (`ctrl+f` toggles fullscreen). |
+| `enter` / `tab` | Runs the task in your shell (keeping `ABC=1` prefixes), or places it on the prompt. |
+| 16 sources | Reads Node, Make, Task, Just, Rust, Deno, mise, PHP, and Python files with no config. |
+| `ctrl+t` & TOML | Previews 14 themes live and loads custom `[[tasks]]` or overrides from the rc files. |
 
-## Get started
+## Install
 
-### Install
-
-With Homebrew on macOS or Linux:
+With [Homebrew](https://brew.sh/) on macOS or Linux:
 
 ```sh
 brew install zanza00/tap/what-to-run
 ```
 
-With [mise](https://mise.jdx.dev/) instead:
+With [WinGet](https://github.com/microsoft/winget-cli) on Windows:
+
+```powershell
+winget install zanza00.WhatToRun
+```
+
+With [mise](https://mise.jdx.dev/) on macOS or Linux:
 
 ```sh
 mise use -g github:zanza00/what-to-run
 ```
 
-For npm, Nix, apt, dnf, pacman or Scoop, see [Installation](docs/install.md).
+For npm, Nix, apt, dnf, pacman, Scoop, and release archives, see
+[Installation](docs/install.md).
 
-### Set up the widget
+## Set up the widget
 
-Add the line for your shell to its rc file, then start a new shell. To use the
-widget right away, `source` the file in the current shell.
+Add the line for your shell to its rc file, then start a new shell (or `source`
+the file in your current session):
 
 ```sh
 # zsh: ~/.zshrc
@@ -53,12 +64,12 @@ eval "$(wtr init bash)"
 wtr init powershell | Out-String | Invoke-Expression
 ```
 
-Ctrl-O opens the widget by default. See [Widget setup](docs/widget.md) for other
-keys and running the picker without the widget.
+Press `ctrl-o` to open the widget. See [Widget setup](docs/widget.md) for custom
+key bindings and direct runs without the widget.
 
 ## Task sources
 
-The picker reads tasks from:
+`wtr` discovers tasks from 16 built-in sources:
 
 - `package.json`
 - `Makefile`
@@ -77,18 +88,21 @@ The picker reads tasks from:
 - tox environments (`tox.ini`)
 - Pipenv scripts (`Pipfile`)
 
-See [Task sources](docs/task-sources.md) for the commands and caveats.
+See [Task sources](docs/task-sources.md) for the source IDs, commands, and
+discovery rules.
 
 ## Configuration
 
-Two optional TOML files add custom tasks, override the package manager and
-disable sources. The global file also sets the theme. See
-[Configuration](docs/config.md) for the format, per-project overrides and the
-`ctrl+t` theme picker.
+Two optional TOML rc files add custom tasks, override the Node package manager,
+and disable sources. The global file also stores per-directory overrides and the
+UI theme. See [Configuration](docs/config.md) for the schema, precedence rules,
+and the `ctrl+t` theme picker.
 
 ## Inspiration
 
-This project is heavily inspired by [television](https://github.com/alexpasmantier/television), [fzf](https://github.com/junegunn/fzf) and [lazygit](https://github.com/jesseduffield/lazygit).
+[television](https://github.com/alexpasmantier/television),
+[fzf](https://github.com/junegunn/fzf), and
+[lazygit](https://github.com/jesseduffield/lazygit) inspired `wtr`.
 
 ## License
 

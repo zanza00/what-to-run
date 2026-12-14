@@ -230,8 +230,9 @@ jobs:
             python3 scripts/check-winget-manifest.py "$RELEASE_TAG" "$tmp" \
               "$tmp/checksums.txt"
           elif ! open_prs=$(gh pr list --repo microsoft/winget-pkgs \
-              --state open --head "zanza00:what-to-run-${version}" \
-              --json number --jq 'length'); then
+              --state open --head "what-to-run-${version}" \
+              --json number,headRepositoryOwner \
+              --jq '[.[] | select(.headRepositoryOwner.login == "zanza00")] | length'); then
             echo "Cannot list the open pull requests in microsoft/winget-pkgs." >&2
             exit 1
           elif [ "$open_prs" = 0 ]; then

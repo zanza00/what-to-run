@@ -244,7 +244,8 @@ else
       fi
     fi
   elif ! open_prs=$(gh pr list --repo "$winget_repo" --state open \
-      --head "zanza00:what-to-run-$version" --json number --jq 'length'); then
+      --head "what-to-run-$version" --json number,headRepositoryOwner \
+      --jq '[.[] | select(.headRepositoryOwner.login == "zanza00")] | length'); then
     bad_or_warn "cannot list the open pull requests in $winget_repo"
   elif [[ $open_prs != 0 ]]; then
     pending "WinGet: the manifest for $tag is waiting in an open pull request"

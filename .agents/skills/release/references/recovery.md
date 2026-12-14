@@ -124,12 +124,23 @@ GITHUB_TOKEN=… komac update zanza00.WhatToRun --version X.Y.Z --urls \
   --submit
 ```
 
-`komac sync` first brings the fork up to date. The pull request still goes
-through the usual review: the repair is done when the verifier reports the
-channel as `pending`, and the channel moves once a reviewer merges the pull
-request. To fix a merged manifest, open a follow-up pull request
-editing the three files under `manifests/z/zanza00/WhatToRun/<version>`;
-never push to `microsoft/winget-pkgs` directly.
+The pull request still goes through the usual review: the repair is done when
+the verifier reports the channel as `pending`, and the channel moves once a
+reviewer merges the pull request.
+
+Sync the fork before either repair: it sits thousands of commits behind
+`microsoft/winget-pkgs` between releases, and a pull request opened from a
+stale fork carries every manifest that changed since the last sync, which the
+reviewers reject. GoReleaser syncs the fork before it opens the pull request,
+but that sync is best-effort, so read the file list of a new pull request.
+
+```sh
+komac sync
+```
+
+To fix a merged manifest, open a follow-up pull request editing the three
+files under `manifests/z/zanza00/WhatToRun/<version>`; never push to
+`microsoft/winget-pkgs` directly.
 
 ### npm
 

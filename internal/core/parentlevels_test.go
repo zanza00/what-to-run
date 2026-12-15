@@ -119,14 +119,20 @@ func TestDiscoverProjectFindNeverWalks(t *testing.T) {
 // source that missed in the project directory replays the remembered failure
 // as its own warning: keyed by its source ID, naming the project directory,
 // all eight with the same message and in registry order, byte-shaped exactly
-// as the per-source walk reported them. A platform that refuses to remove
-// the live working directory skips the pin, because the failure of
-// filepath.Abs does not occur there.
+// as the per-source walk reported them. A platform that cannot reproduce the
+// failure skips the pin: one that refuses to remove the live working
+// directory, and one that still resolves its path afterwards. In both cases
+// filepath.Abs succeeds, and the replay never happens.
 func TestDiscoverUnresolvableDirWarnsPerSource(t *testing.T) {
 	gone := t.TempDir()
 	t.Chdir(gone)
 	if err := os.Remove(gone); err != nil {
 		t.Skipf("cannot remove the working directory: %v", err)
+	}
+	// Darwin still resolves the path of a working directory it no longer has,
+	// so filepath.Abs succeeds there and the replay never happens.
+	if abs, err := filepath.Abs("."); err == nil {
+		t.Skipf("the platform still resolves the removed working directory as %s", abs)
 	}
 
 	tasks, warns := Discover(mapFiles{}, ".", Settings{})

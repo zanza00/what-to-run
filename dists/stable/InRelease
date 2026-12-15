@@ -5,44 +5,44 @@ Origin: zanza00
 Label: what-to-run
 Suite: stable
 Codename: stable
-Date: Sun, 25 Oct 2026 22:58:51 UTC
+Date: Tue, 15 Dec 2026 00:41:56 UTC
 Architectures: amd64 arm64
 Components: main
 Description: Task picker for the commands you can never remember in a repository
 MD5Sum:
- 739288262833d33ea95925b821043957 536 main/binary-amd64/Packages
- 8c863ed364f80c8071a2a9bad00b45fe 392 main/binary-amd64/Packages.gz
+ c97bd5a4997d3999cc96eabfe425dafe 538 main/binary-amd64/Packages
+ 79153d9b29ebbda8370763e12a3d0cd0 394 main/binary-amd64/Packages.gz
  37b7f57f6ca83a3dc715e5fb4e8ef6cd 168 main/binary-amd64/Release
- 91128f4688d95f42a87a8edcd9fa6656 536 main/binary-arm64/Packages
- 904fb38bf5f1fcbc8edebf2ce5f98eb1 392 main/binary-arm64/Packages.gz
+ 69a64ec8d4a192ee9c893b7e2a2e85db 538 main/binary-arm64/Packages
+ 754896e2813308eeb14f75dbec0a970f 393 main/binary-arm64/Packages.gz
  a51b4691ab2137c0d93307e8c60fbe09 168 main/binary-arm64/Release
 SHA1:
- d99543a3787f85958a8ba99dc29cb7be5d7e6807 536 main/binary-amd64/Packages
- b52614ef64b7a248501d96820880feaeef220184 392 main/binary-amd64/Packages.gz
+ fbc86666e72c897a0aa3a2777d40b9801d2b554d 538 main/binary-amd64/Packages
+ aacf6fe12f70ab6ff029bf15617b5758fa05d757 394 main/binary-amd64/Packages.gz
  84fc2c48e3254f4cd35f4b49f8d0c587b8a9c248 168 main/binary-amd64/Release
- f170d225c866bcc0e44a2a88936aa4e99549522f 536 main/binary-arm64/Packages
- 258b0b83cec2727d485e9ae3036433090546dba3 392 main/binary-arm64/Packages.gz
+ 4b6e6b33fc388c888a369ccfea875a599ca80799 538 main/binary-arm64/Packages
+ d8b5b5f5da9914398d486bcdc4e23787c489988d 393 main/binary-arm64/Packages.gz
  37828536ba91ca1d63bcd07e708e0680e6a064a7 168 main/binary-arm64/Release
 SHA256:
- fc52254bb9b54ea31aa813765728fca4473ed07fa6523f59b1c5333529841331 536 main/binary-amd64/Packages
- 18e50a9648326595c8ea6ef8cb26ff17b84e009f053fab00921a2d9ba42f15b9 392 main/binary-amd64/Packages.gz
+ 24ddb396b31749e34d01cb4c22cd1910916df278344842250dddb2658a5a0ee2 538 main/binary-amd64/Packages
+ 914d5d5df0dbde773cf8bd808f42345ab5a06f82729dc1481f8745141183bc21 394 main/binary-amd64/Packages.gz
  5d365fff681f83bf7571adb23a6e4212af867353dd28274efb9681172ece579d 168 main/binary-amd64/Release
- 4ff13edf044ca1ae158d4c02c644c1733eb5a51b0d228411f8bb4488b601a9c4 536 main/binary-arm64/Packages
- 72b788e8043cd506d390c898648bb7479a6415f8e2856e2320872cb8cc395a32 392 main/binary-arm64/Packages.gz
+ 7bf83d976b6ca7ad10c0b6bb59e11f2f739c548a42fd4d0e5705d7aa28ac40ff 538 main/binary-arm64/Packages
+ cc5697596ba8ca8f6f5e64a06625d95f5a2fb765d7fc63e5b0c6d27a8fa0fc63 393 main/binary-arm64/Packages.gz
  d94c0fb34f28fcbad47cda156adecf4bfb22ebdb66e63ebbec88984508015736 168 main/binary-arm64/Release
 -----BEGIN PGP SIGNATURE-----
 
-iQIzBAEBCgAdFiEE/0MtZAvqpeF0KApU+/Zx8N4HAwcFAmreiasACgkQ+/Zx8N4H
-Awey5Q//SiKKkNTzfpE6lIeVCZfKk6t9h1K+9ygPXqFodtQ8XO68IUZ18O2UZhzP
-cSZDUOp7jLz8hMkxWg+FIS5EQuDGMEaNb37xL0rt/EE4vM8W58gihbJZ1btq0WfE
-lus1L9iHMe9gSe79ZvfDrqmwZP2ZfFAl7ti8AsWpbTbHJt17DPLUgdVBL92+5nBx
-XfAF5rJCvIJB1ioV7KqCg4adWsNhjLWCecC2uiSYKq0vyvZCg8gLcvOThHrwSW1V
-+L4qo44Y2IseuscwpCX9pFpi8fKX6w2Or32jt1/GHvOj4u0J1MFjgtFSB/ExaTAX
-4+R5lIdcI0ny0afDf2d8IjPrMaLLlzAIGzj0vZC0R2UTQL6QPRXq66R4jfTfiCc+
-JuZpUFOBq8g5gPr5bxEG2Rf0UTJpHGEFW0IWF8oc9I+O/6CwpIu+jHEZwaNl4Wky
-v6StpMvBW0RbDoFPMzkePj6FAtXewGXq8ZdSxRSIrCMbDZUEl4Io+YiF1q7sVWIb
-FVfKXAe/LPRNVDwhQal44KudgYsiN4BM9Lm2uG9yDJbXUjUwtY44Ce3mnvh26WCY
-7SKBSR/jr8D3zr6SqaIQ+IWU83yfH3rWD410Jevd2QteVvnTP/cVBykN76L2OJD7
-ccCzVVvYJl+Y7BsdiX0AOVdU6Bo8Qx3or9hrXfoRpt2vX/hDXCk=
-=AXED
+iQIzBAEBCgAdFiEE/0MtZAvqpeF0KApU+/Zx8N4HAwcFAmsgjNQACgkQ+/Zx8N4H
+Awfn6hAAyzhPWJl5FMNXKeImIN9sWa8z3rR4D86KN2MXYdTQhBUVdnt/NiIU2onq
+tog7RwHybku5s/Y5IE16ooplawIy/N5bBMkmwueUaKhAx8IgyGLPt+nyWb5w1LCK
+mZOKEkX9j87o7twOyrt2lK/JGyFHgkwmrXJ2PifxYIxHFblGWrpp4u34E+4arZS8
+X66JcISxkgToItkIF2X3z4i6DE3Hw3wS8D2sqx0+Pw4rRYejmqOZficjtgX0e8vU
+QH5sykeqFboSnKdSF7NQfmrVAq+mU0gu75DBvwld6+HRD2CGvyomRC9EmxLs0lay
+xQ8TgB9E1aX/LPjx3ClrJ6lpmIOeA853WfgFkwTvCKxTawY4mX67NG3fmIbOrRGP
+7auCaZICphNFFUtLCS+LxGGnZVUQl18CYOaF6bfXy1hjmJeZEAzHGOXbihpTQkNp
+cSWOCo6DjUeCsmu8lY+hrGrDUgMazLou8SyaBCtyNgEvKuWjJE0xao/ogToJKGrt
+tY2j+LatIfk8mO5Nf86mii9vf9Z6WAlVi53pG/KGtFS54MpTR2oe8923GQnEnjkT
+psfdygHLxEI2lsVe6vDWQE+pJ9k0jigi48X2XOSv+slR4Z46swxjRQIiu2xeHNMS
+pFXga2dbmpMbOwIkhp2CRyQA41fM1HbXplGkDvKswfVWwRukDvI=
+=dv9L
 -----END PGP SIGNATURE-----

@@ -145,6 +145,32 @@ jobs:
           APT_GPG_KEY_FILE: ${{ env.APT_GPG_KEY_FILE }}
           SCOOP_BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+      - name: Tidy the WinGet manifest
+        # GoReleaser opens the pull request with a per-installer
+        # NestedInstallerType and an UpgradeBehavior on every entry, while
+        # the manifests already published set the type once at the root and
+        # carry no UpgradeBehavior. The winget consistency check flags the
+        # difference, so the fork branch is rewritten into the published
+        # shape right after the pull request opens.
+        if: steps.credentials.outputs.winget_enabled == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          gh auth setup-git
+          directory=$(mktemp -d)
+          gh repo clone zanza00/winget-pkgs "$directory/clone" \
+            -- --depth 1 --branch "what-to-run-${version}"
+          manifest="$directory/clone/manifests/z/zanza00/WhatToRun/${version}/zanza00.WhatToRun.installer.yaml"
+          python3 scripts/tidy-winget-manifest.py "$manifest"
+          if ! git -C "$directory/clone" diff --quiet; then
+            git -C "$directory/clone" add "manifests/z/zanza00/WhatToRun/${version}"
+            git -C "$directory/clone" commit \
+              -m "Normalize the installer manifest to the published shape"
+            git -C "$directory/clone" push
+          fi
       - name: Smoke test the npm channel
         # The gate runs on every release, also while publishing is opt-in.
         # It proves the packages this release would publish. A failure stops

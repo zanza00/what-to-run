@@ -8,6 +8,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the WinGet update pull requests a release opens: GoReleaser repeats
+  `NestedInstallerType` in every installer entry and adds
+  `UpgradeBehavior: uninstallPrevious` to each one, which the winget metadata
+  check flags against the already published manifests. The release pipeline
+  now rewrites the generated installer manifest into the published shape —
+  one `NestedInstallerType` at the manifest root and no `UpgradeBehavior` —
+  before the pull request goes to review. The pending 0.10.0 pull request was
+  fixed by hand.
+
 ## [0.10.0] - 2026-12-15
 
 ### Added

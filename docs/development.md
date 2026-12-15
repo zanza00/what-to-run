@@ -93,3 +93,32 @@ task demo
 `task demo` requires `vhs` (with `ttyd` and `ffmpeg`), ImageMagick 7
 (`magick`), `gifski` and JetBrainsMono Nerd Font (`DEMO_FONT` overrides the
 font path).
+
+## npm publishing
+
+The release publishes seven npm packages: `what-to-run` and the six platform
+packages `what-to-run-<os>-<arch>`. The workflow stores no registry token. It
+uses trusted publishing, so the runner's GitHub OIDC token authenticates the
+publish.
+
+Register the trusted publisher on npmjs.com for each of the seven packages
+before the first publish. Open the package settings, choose **Trusted
+publishing**, and set the repository to `zanza00/what-to-run`. npm matches the
+workflow file name exactly, and one package accepts several publishers, so add
+two entries:
+
+- `release.yml` publishes the packages when a tag starts a release.
+- `republish-packages.yml` publishes a version that a release left behind.
+
+The `NPM_PUBLISH` repository variable turns the channel on. While the variable
+is not `true`, the release skips npm and prints a warning.
+
+When a release publishes every other channel and npm fails, dispatch the
+recovery workflow for that tag:
+
+```sh
+gh workflow run republish-packages.yml -f tag=vX.Y.Z
+```
+
+The publisher is idempotent. It skips a version that the registry already
+carries, so a second dispatch publishes only the missing packages.

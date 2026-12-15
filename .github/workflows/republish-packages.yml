@@ -1,9 +1,9 @@
 name: republish packages
 
 # Recovery path for a release whose GitHub assets were published but whose
-# repository step failed (for example on the gh-pages push): publishes an
-# existing tag to the apt, RPM and pacman repositories without recreating the
-# release.
+# publisher failed (for example on the gh-pages push, or on the npm
+# credentials): publishes an existing tag to the apt, RPM, pacman and npm
+# channels without recreating the release.
 on:
   workflow_dispatch:
     inputs:
@@ -162,3 +162,80 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.tag }}
         run: scripts/check-pacman-repository.sh "$RELEASE_TAG"
+
+  npm:
+    # The publish job of the release workflow runs the same publisher. This
+    # job exists for the release whose npm step failed, so it publishes the
+    # tag again without rebuilding the release.
+    #
+    # Trusted publishing reads the runner's OIDC token, so this job stores no
+    # registry secret. npm matches the workflow file name, so every package
+    # registers this file as a trusted publisher next to `release.yml`. See
+    # docs/development.md.
+    if: vars.NPM_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # The OIDC token authenticates the publish and signs the provenance
+      # attestation.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Validate tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "$RELEASE_TAG" --json isDraft \
+            --jq '.isDraft == false' | grep -qx true
+      - uses: actions/setup-node@v5
+        with:
+          # npm 11.5 or later speaks trusted publishing.
+          node-version: '24'
+      - name: Download release assets
+        # The publisher reads the binary of each platform package through the
+        # archives, and it verifies them against checksums.txt first.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          mkdir -p dist
+          gh release download "$RELEASE_TAG" --dir dist --clobber \
+            --pattern checksums.txt \
+            --pattern 'what-to-run_*.tar.gz' \
+            --pattern 'what-to-run_*.zip'
+      - name: Publish to npm
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: >-
+          python3 scripts/publish-npm.py --tag "$RELEASE_TAG"
+          --artifact dist/checksums.txt
+      - name: Verify the registry
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          # The registry is eventually consistent. A version can answer 404
+          # for a few seconds after the publish.
+          ready=""
+          # The counter only bounds the retries. No code reads its value.
+          for _attempt in $(seq 10); do
+            if npx --yes "what-to-run@$version" --version >/dev/null 2>&1; then
+              ready=yes
+              break
+            fi
+            sleep 6
+          done
+          if [ -z "$ready" ]; then
+            echo "what-to-run@$version does not run after 60 seconds." >&2
+            exit 1
+          fi
+          output=$(npx --yes "what-to-run@$version" --version)
+          echo "$output"
+          test "$output" = "wtr $version"

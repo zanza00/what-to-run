@@ -29,7 +29,7 @@
       # The release workflow injects the tag into the binaries. A flake build
       # has no tag, so this value keeps the version in one place for Nix users
       # and is checked against the tag by the release workflow.
-      version = "0.9.0";
+      version = "0.10.0";
     in
     {
       packages = eachSystem (

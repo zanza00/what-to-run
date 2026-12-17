@@ -96,7 +96,7 @@ Panel borders missing or showing weird characters.
 3. **Wrong border style**
    ```go
    // Make sure you're using a valid border
-   import "charm.land/lipgloss/v2"
+   import "github.com/charmbracelet/lipgloss"
 
    border := lipgloss.RoundedBorder()  // ╭─╮
    // or
@@ -151,14 +151,12 @@ Clicking panels doesn't change focus or trigger actions.
 
 1. **Mouse not enabled in program**
    ```go
-   p := tea.NewProgram(initialModel())
-
-   func (m model) View() tea.View {
-       v := tea.NewView(m.render())
-       v.AltScreen = true
-       v.MouseMode = tea.MouseModeCellMotion
-       return v
-   }
+   // In main()
+   p := tea.NewProgram(
+       initialModel(),
+       tea.WithAltScreen(),
+       tea.WithMouseCellMotion(),  // Enable mouse
+   )
    ```
 
 2. **Not handling MouseMsg**
@@ -258,24 +256,22 @@ Screen flickers or elements jump around during updates.
        layoutDirty   bool
    }
 
-   func (m model) View() tea.View {
+   func (m model) View() string {
        if m.layoutDirty {
            m.cachedLayout = m.renderLayout()
            m.layoutDirty = false
        }
-       v := tea.NewView(m.cachedLayout)
-       v.AltScreen = true
-       return v
+       return m.cachedLayout
    }
    ```
 
 3. **Using alt screen incorrectly**
    ```go
-   func (m model) View() tea.View {
-       v := tea.NewView(m.render())
-       v.AltScreen = true
-       return v
-   }
+   // Always use alt screen for full-screen TUIs
+   p := tea.NewProgram(
+       initialModel(),
+       tea.WithAltScreen(),  // Essential!
+   )
    ```
 
 ### Colors Not Showing
@@ -295,7 +291,7 @@ Colors appear as plain text or wrong colors.
 2. **Not using lipgloss properly**
    ```go
    // Use lipgloss for color
-   import "charm.land/lipgloss/v2"
+   import "github.com/charmbracelet/lipgloss"
 
    style := lipgloss.NewStyle().
        Foreground(lipgloss.Color("#FF0000")).
@@ -352,13 +348,13 @@ Key presses don't trigger expected actions.
 
 1. **Log the key events**
    ```go
-   case tea.KeyPressMsg:
-       log.Printf("Key: %s, Keystroke: %s", msg.String(), msg.Keystroke())
+   case tea.KeyMsg:
+       log.Printf("Key: %s, Type: %s", msg.String(), msg.Type)
    ```
 
 2. **Check key matching**
    ```go
-   import "charm.land/bubbles/v2/key"
+   import "github.com/charmbracelet/bubbles/key"
 
    type keyMap struct {
        Quit key.Binding
@@ -372,7 +368,7 @@ Key presses don't trigger expected actions.
    }
 
    // In Update
-   case tea.KeyPressMsg:
+   case tea.KeyMsg:
        if key.Matches(msg, keys.Quit) {
            return m, tea.Quit
        }
@@ -381,7 +377,7 @@ Key presses don't trigger expected actions.
 3. **Check focus state**
    ```go
    // Make sure the right component has focus
-   case tea.KeyPressMsg:
+   case tea.KeyMsg:
        switch m.focused {
        case "input":
            // Route to input
@@ -396,11 +392,11 @@ Key presses don't trigger expected actions.
 Function keys, Ctrl combinations, or other special keys don't work.
 
 **Solution:**
-Use `msg.Key().Code` and `msg.Key().Text`:
+Use tea.KeyType constants:
 
 ```go
-case tea.KeyPressMsg:
-    switch key := msg.Key(); key.Code {
+case tea.KeyMsg:
+    switch msg.Type {
     case tea.KeyCtrlC:
         return m, tea.Quit
     case tea.KeyTab:
@@ -448,12 +444,12 @@ Noticeable lag when updating the display.
        contentDirty  bool
    }
 
-   func (m *model) View() tea.View {
+   func (m *model) View() string {
        if m.contentDirty {
            m.renderedCache = m.renderContent()
            m.contentDirty = false
        }
-       return tea.NewView(m.renderedCache)
+       return m.renderedCache
    }
    ```
 
@@ -609,8 +605,8 @@ Problem?
 │  └─ Emoji alignment? → Check terminal emoji width settings
 │
 ├─ Keyboard issue?
-│  ├─ Shortcuts not working? → Log key events, check key.Matches
-│  ├─ Special keys broken? → Use msg.Key().Code
+│  ├─ Shortcuts not working? → Log KeyMsg, check key.Matches
+│  ├─ Special keys broken? → Use tea.KeyType constants
 │  └─ Wrong component responding? → Check focus state
 │
 └─ Performance issue?
@@ -682,14 +678,11 @@ Try your app in multiple terminals:
 Always use alt screen for full-screen TUIs:
 
 ```go
-p := tea.NewProgram(initialModel())
-
-func (m model) View() tea.View {
-    v := tea.NewView(m.render())
-    v.AltScreen = true
-    v.MouseMode = tea.MouseModeCellMotion
-    return v
-}
+p := tea.NewProgram(
+    initialModel(),
+    tea.WithAltScreen(),  // Essential!
+    tea.WithMouseCellMotion(),
+)
 ```
 
 This prevents messing up the user's terminal when your app exits.
@@ -700,6 +693,6 @@ If you're still stuck:
 
 1. Check the [Golden Rules](golden-rules.md) - 90% of issues are layout-related
 2. Review the [Components Guide](components.md) for proper component usage
-3. Check the Bubble Tea v2 examples and upgrade guide in the installed module cache after `go get charm.land/bubbletea/v2`
+3. Check Bubbletea examples: https://github.com/charmbracelet/bubbletea/tree/master/examples
 4. Ask in Charm Discord: https://charm.sh/discord
-5. Search upstream Bubble Tea issues/discussions for the exact terminal behavior you're seeing
+5. Search Bubbletea issues: https://github.com/charmbracelet/bubbletea/issues

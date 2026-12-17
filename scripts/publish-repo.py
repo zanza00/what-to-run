@@ -12,7 +12,7 @@ import re
 PROJECT = "what-to-run"
 HOMEPAGE = "https://github.com/zanza00/what-to-run"
 MAINTAINER_NAME = "Simone Picciani"
-MAINTAINER_EMAIL = "codefloe@simonepicciani.it"
+MAINTAINER_EMAIL = "gh@simonepicciani.it"
 KEY_FINGERPRINT = "D37ADCA12D5035565D1C232291119F65C5CA2B1F"
 DEFAULT_REPO_URL = "https://github.com/zanza00/what-to-run.git"
 DEFAULT_BRANCH = "gh-pages"

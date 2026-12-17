@@ -168,7 +168,7 @@ jobs:
             # The runner ships no git identity, so the commit would fail.
             # The release publishers set the same name and email.
             git -C "$directory/clone" config user.name "Simone Picciani"
-            git -C "$directory/clone" config user.email "codefloe@simonepicciani.it"
+            git -C "$directory/clone" config user.email "gh@simonepicciani.it"
             git -C "$directory/clone" add "manifests/z/zanza00/WhatToRun/${version}"
             git -C "$directory/clone" commit \
               -m "Tidy the installer manifest into the published shape"

@@ -8,6 +8,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Release commits and package metadata now use one maintainer email:
+  gh@simonepicciani.it, the one of the repo-local git config. The WinGet
+  tidy step, the apt, RPM and pacman publishers, the deb, RPM and Arch
+  packages and the npm package used codefloe@simonepicciani.it before.
+
 ### Fixed
 
 - Fixed the WinGet update pull requests a release opens: GoReleaser repeats

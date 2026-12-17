@@ -10,10 +10,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Release commits and package metadata now use one maintainer email:
-  gh@simonepicciani.it. The WinGet tidy step, the apt, RPM and pacman
-  publishers, the deb, RPM and Arch packages and the npm package used
-  codefloe@simonepicciani.it before.
+- Release commits and package metadata now use one maintainer email
 
 ### Fixed
 

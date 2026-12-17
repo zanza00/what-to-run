@@ -8,6 +8,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Release commits and package metadata now use one maintainer email
+
 ### Fixed
 
 - Fixed the WinGet update pull requests a release opens: GoReleaser repeats
@@ -18,6 +22,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   one `NestedInstallerType` at the manifest root and no `UpgradeBehavior` —
   before the pull request goes to review. The pending 0.10.0 pull request was
   fixed by hand.
+
+- Releases with WinGet enabled now push the tidy installer manifest to the
+  fork branch, so the update pull request passes the winget consistency
+  check. The tidy script preserves the manifest line endings, drops a
+  root-level `UpgradeBehavior`, and places the root `NestedInstallerType`
+  after the root `InstallerType` for any key order. A manifest with nothing
+  to tidy passes through instead of failing the release.
 
 ## [0.10.0] - 2026-12-15
 

@@ -13,7 +13,7 @@
     "url": "https://github.com/zanza00/what-to-run/issues"
   },
   "license": "MIT",
-  "author": "Simone Picciani <codefloe@simonepicciani.it>",
+  "author": "Simone Picciani <gh@simonepicciani.it>",
   "bin": {
     "wtr": "bin/wtr.js"
   },

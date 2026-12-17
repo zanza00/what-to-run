@@ -146,12 +146,11 @@ jobs:
           SCOOP_BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
           WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
       - name: Tidy the WinGet manifest
-        # GoReleaser opens the pull request with a per-installer
-        # NestedInstallerType and an UpgradeBehavior on every entry, while
-        # the manifests already published set the type once at the root and
-        # carry no UpgradeBehavior. The winget consistency check flags the
-        # difference, so the fork branch is rewritten into the published
-        # shape right after the pull request opens.
+        # GoReleaser opens the pull request first. This step runs
+        # scripts/tidy-winget-manifest.py on the fork branch. It pushes the
+        # commit when the script changed the manifest. The script docstring
+        # owns the shape difference and the rewrite rules. The branch name
+        # belongs to .goreleaser.yaml, which lists every consumer.
         if: steps.credentials.outputs.winget_enabled == 'true'
         shell: bash
         env:
@@ -166,9 +165,13 @@ jobs:
           manifest="$directory/clone/manifests/z/zanza00/WhatToRun/${version}/zanza00.WhatToRun.installer.yaml"
           python3 scripts/tidy-winget-manifest.py "$manifest"
           if ! git -C "$directory/clone" diff --quiet; then
+            # The runner ships no git identity, so the commit would fail.
+            # The release publishers set the same name and email.
+            git -C "$directory/clone" config user.name "Simone Picciani"
+            git -C "$directory/clone" config user.email "codefloe@simonepicciani.it"
             git -C "$directory/clone" add "manifests/z/zanza00/WhatToRun/${version}"
             git -C "$directory/clone" commit \
-              -m "Normalize the installer manifest to the published shape"
+              -m "Tidy the installer manifest into the published shape"
             git -C "$directory/clone" push
           fi
       - name: Smoke test the npm channel

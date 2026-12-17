@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
-"""Rewrite the GoReleaser WinGet installer manifest into the published shape.
+"""Tidy a GoReleaser WinGet installer manifest into the published shape.
 
-GoReleaser repeats `NestedInstallerType` in every installer entry and adds
-`UpgradeBehavior: uninstallPrevious` to each one, while the manifests already
+GoReleaser repeats `NestedInstallerType` in every installer entry. It also
+adds `UpgradeBehavior: uninstallPrevious` to each entry. The manifests
 published in microsoft/winget-pkgs set `NestedInstallerType` once at the
-manifest root and carry no `UpgradeBehavior`. The winget metadata consistency
-check flags the difference, so the release pipeline runs this script on the
-fork branch after GoReleaser opens the pull request.
+manifest root. They carry no `UpgradeBehavior`. The winget metadata
+consistency check flags the difference.
+
+This script moves `NestedInstallerType` to the manifest root and drops every
+`UpgradeBehavior` line. It moves and drops whole lines only, so any property
+it does not know passes through untouched. A line reader is enough for these
+manifests and keeps the script free of a YAML dependency.
+
+The script changes nothing when the manifest has nothing to tidy. It refuses
+only when a tidy would make it guess, for example when the installer entries
+disagree on `NestedInstallerType`. The release pipeline runs it on the fork
+branch after GoReleaser opens the pull request.
 """
 
 import argparse
@@ -17,12 +26,10 @@ import sys
 def tidy(text):
     """Return the manifest in the published shape, or None when it fits.
 
-    A line reader is enough for these manifests and keeps the script free of
-    a YAML dependency: it only moves and drops whole lines, so any property
-    it does not know about passes through untouched.
+    The returned text keeps the line endings of the input.
     """
     lines = text.splitlines(keepends=True)
-    end_of_line = "\n" if text.endswith(("\n", "\r\n")) else ""
+    end_of_line = "\r\n" if "\r\n" in text else "\n"
 
     in_installers = False
     installer_type_at = None
@@ -48,6 +55,8 @@ def tidy(text):
             elif key == "NestedInstallerType":
                 root_nested = True
                 nested_values.add(value.strip())
+            elif key == "UpgradeBehavior":
+                drop.add(index)
         elif in_installers:
             if key == "UpgradeBehavior":
                 drop.add(index)
@@ -55,32 +64,38 @@ def tidy(text):
                 nested_at.append(index)
                 nested_values.add(value.strip())
 
+    drop.update(nested_at)
+    if not drop:
+        return None
     if not nested_values:
         raise ValueError("manifest sets no NestedInstallerType")
     if len(nested_values) > 1:
         raise ValueError(
             "installer entries disagree on NestedInstallerType: "
             f"{sorted(nested_values)}")
-    if installer_type_at is None:
-        raise ValueError("manifest has no root InstallerType")
 
-    drop.update(nested_at)
-    # Every dropped line sits below `Installers:`, so the root insert keeps
-    # its index in the filtered list.
-    nested = next(iter(nested_values))
     kept = [line for index, line in enumerate(lines) if index not in drop]
-    if not root_nested:
-        kept.insert(installer_type_at + 1,
-                    f"NestedInstallerType: {nested}" + end_of_line)
-    if kept == lines:
-        return None
+    if nested_at and not root_nested:
+        if installer_type_at is None:
+            raise ValueError("manifest has no root InstallerType")
+        nested = next(iter(nested_values))
+        # Count the dropped lines above the anchor, so the insert lands after
+        # the root InstallerType whatever the key order.
+        anchor = installer_type_at - sum(
+            1 for index in drop if index < installer_type_at)
+        if not kept[anchor].endswith(("\n", "\r")):
+            kept[anchor] += end_of_line
+        added = f"NestedInstallerType: {nested}"
+        if anchor + 1 < len(kept) or text.endswith(("\n", "\r")):
+            added += end_of_line
+        kept.insert(anchor + 1, added)
     return "".join(kept)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path,
-                        help="zanza00.WhatToRun.installer.yaml to rewrite")
+                        help="zanza00.WhatToRun.installer.yaml to tidy")
     args = parser.parse_args()
     try:
         text = args.manifest.read_text()
@@ -89,10 +104,10 @@ def main():
         print(error, file=sys.stderr)
         return 1
     if result is None:
-        print(f"{args.manifest} already matches the published shape")
+        print(f"nothing to tidy in {args.manifest}")
         return 0
     args.manifest.write_text(result)
-    print(f"rewrote {args.manifest} into the published shape")
+    print(f"tidied {args.manifest} into the published shape")
     return 0
 
 

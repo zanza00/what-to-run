@@ -19,6 +19,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   before the pull request goes to review. The pending 0.10.0 pull request was
   fixed by hand.
 
+- Fixed the WinGet tidy step in the release pipeline. The step could not
+  create the normalization commit, because the runner ships no git author
+  identity. It now sets the identity before it commits, so the commit
+  reaches the fork branch on every release. The tidy script keeps the line
+  endings of the manifest and drops a root-level `UpgradeBehavior`. It
+  places the root `NestedInstallerType` after the root `InstallerType` in
+  any key order. A manifest with nothing to tidy passes through instead of
+  failing the run.
+
 ## [0.10.0] - 2026-12-15
 
 ### Added

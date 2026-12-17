@@ -91,11 +91,12 @@ class TidyTest(unittest.TestCase):
                 "NestedInstallerType: portable",
                 "NestedInstallerType: msix", 1))
 
-    def test_manifest_without_nested_type_is_refused(self):
+    def test_manifest_without_nested_type_drops_upgrade_behavior(self):
         text = goreleaser_manifest().replace(
             "    NestedInstallerType: portable\n", "")
-        with self.assertRaises(ValueError):
-            tidier.tidy(text)
+        expected = published_manifest().replace(
+            "NestedInstallerType: portable\n", "")
+        self.assertEqual(tidier.tidy(text), expected)
 
     def test_nothing_to_tidy_passes_through_without_nested_type(self):
         text = """\
@@ -122,6 +123,18 @@ ManifestVersion: 1.28.0
             "InstallerType: zip\n",
             "InstallerType: zip\nUpgradeBehavior: uninstallPrevious\n")
         self.assertEqual(tidier.tidy(text), published_manifest())
+
+    def test_root_upgrade_behavior_without_nested_type_is_dropped(self):
+        text = ("PackageIdentifier: zanza00.WhatToRun\n"
+                "InstallerType: msix\n"
+                "UpgradeBehavior: uninstallPrevious\n"
+                "Installers:\n"
+                "  - Architecture: x64\n")
+        expected = ("PackageIdentifier: zanza00.WhatToRun\n"
+                    "InstallerType: msix\n"
+                    "Installers:\n"
+                    "  - Architecture: x64\n")
+        self.assertEqual(tidier.tidy(text), expected)
 
     def test_no_trailing_newline_keeps_lines_separate(self):
         self.assertEqual(tidier.tidy(goreleaser_manifest()[:-1]),
@@ -170,15 +183,27 @@ ManifestType: installer
         with self.assertRaises(ValueError):
             tidier.tidy(text)
 
-    def test_main_rewrites_the_file(self):
+    def test_main_tidies_the_file(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "zanza00.WhatToRun.installer.yaml"
             path.write_text(goreleaser_manifest())
             with mock.patch("sys.argv", ["tidy-winget-manifest.py",
-                                                  str(path)]):
+                                         str(path)]):
                 status = tidier.main()
             self.assertEqual(status, 0)
             self.assertEqual(path.read_text(), published_manifest())
+
+    def test_main_tidies_a_crlf_file_and_keeps_crlf_endings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "zanza00.WhatToRun.installer.yaml"
+            path.write_bytes(
+                goreleaser_manifest().replace("\n", "\r\n").encode())
+            with mock.patch("sys.argv", ["tidy-winget-manifest.py",
+                                         str(path)]):
+                status = tidier.main()
+            self.assertEqual(status, 0)
+            expected = published_manifest().replace("\n", "\r\n").encode()
+            self.assertEqual(path.read_bytes(), expected)
 
 
 if __name__ == "__main__":

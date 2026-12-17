@@ -11,9 +11,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Release commits and package metadata now use one maintainer email:
-  gh@simonepicciani.it, the one of the repo-local git config. The WinGet
-  tidy step, the apt, RPM and pacman publishers, the deb, RPM and Arch
-  packages and the npm package used codefloe@simonepicciani.it before.
+  gh@simonepicciani.it. The WinGet tidy step, the apt, RPM and pacman
+  publishers, the deb, RPM and Arch packages and the npm package used
+  codefloe@simonepicciani.it before.
 
 ### Fixed
 
@@ -26,14 +26,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   before the pull request goes to review. The pending 0.10.0 pull request was
   fixed by hand.
 
-- Fixed the WinGet tidy step in the release pipeline. The step could not
-  create the normalization commit, because the runner ships no git author
-  identity. It now sets the identity before it commits, so the commit
-  reaches the fork branch on every release. The tidy script keeps the line
-  endings of the manifest and drops a root-level `UpgradeBehavior`. It
-  places the root `NestedInstallerType` after the root `InstallerType` in
-  any key order. A manifest with nothing to tidy passes through instead of
-  failing the run.
+- Releases with WinGet enabled now push the tidy installer manifest to the
+  fork branch, so the update pull request passes the winget consistency
+  check. The tidy script preserves the manifest line endings, drops a
+  root-level `UpgradeBehavior`, and places the root `NestedInstallerType`
+  after the root `InstallerType` for any key order. A manifest with nothing
+  to tidy passes through instead of failing the release.
 
 ## [0.10.0] - 2026-12-15
 

@@ -14,8 +14,9 @@ manifests and keeps the script free of a YAML dependency.
 
 The script changes nothing when the manifest has nothing to tidy. It refuses
 only when a tidy would make it guess, for example when the installer entries
-disagree on `NestedInstallerType`. The release pipeline runs it on the fork
-branch after GoReleaser opens the pull request.
+disagree on `NestedInstallerType` and the manifest has no root value. The
+release pipeline runs it on the fork branch after GoReleaser opens the pull
+request.
 """
 
 import argparse
@@ -67,20 +68,20 @@ def tidy(text):
     drop.update(nested_at)
     if not drop:
         return None
-    if not nested_values:
-        raise ValueError("manifest sets no NestedInstallerType")
-    if len(nested_values) > 1:
-        raise ValueError(
-            "installer entries disagree on NestedInstallerType: "
-            f"{sorted(nested_values)}")
 
     kept = [line for index, line in enumerate(lines) if index not in drop]
     if nested_at and not root_nested:
+        if not nested_values:
+            raise ValueError("manifest sets no NestedInstallerType")
+        if len(nested_values) > 1:
+            raise ValueError(
+                "installer entries disagree on NestedInstallerType: "
+                f"{sorted(nested_values)}")
         if installer_type_at is None:
             raise ValueError("manifest has no root InstallerType")
         nested = next(iter(nested_values))
         # Count the dropped lines above the anchor, so the insert lands after
-        # the root InstallerType whatever the key order.
+        # the root InstallerType for any key order.
         anchor = installer_type_at - sum(
             1 for index in drop if index < installer_type_at)
         if not kept[anchor].endswith(("\n", "\r")):
@@ -98,15 +99,20 @@ def main():
                         help="zanza00.WhatToRun.installer.yaml to tidy")
     args = parser.parse_args()
     try:
-        text = args.manifest.read_text()
+        # Disable newline translation so CRLF manifests keep their endings.
+        with args.manifest.open(encoding="utf-8", newline="") as source:
+            text = source.read()
         result = tidy(text)
+        if result is not None:
+            with args.manifest.open(
+                    "w", encoding="utf-8", newline="") as target:
+                target.write(result)
     except (OSError, ValueError) as error:
         print(error, file=sys.stderr)
         return 1
     if result is None:
         print(f"nothing to tidy in {args.manifest}")
         return 0
-    args.manifest.write_text(result)
     print(f"tidied {args.manifest} into the published shape")
     return 0
 

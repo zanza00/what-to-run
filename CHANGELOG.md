@@ -8,6 +8,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-19
+
 ### Fixed
 
 - Fixed the npm registry verification step of the release pipeline. The

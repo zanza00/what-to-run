@@ -74,14 +74,14 @@ func TestDiscoverDenoTasks(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name:  "empty file",
-			files: map[string]string{"deno.json": ""},
-			want:  nil,
+			name:    "empty file reports a warning",
+			files:   map[string]string{"deno.json": ""},
+			wantErr: true,
 		},
 		{
-			name:  "whitespace only file",
-			files: map[string]string{"deno.json": " \n\t "},
-			want:  nil,
+			name:    "whitespace only file reports a warning",
+			files:   map[string]string{"deno.json": " \n\t "},
+			wantErr: true,
 		},
 		{
 			name:  "no tasks object",

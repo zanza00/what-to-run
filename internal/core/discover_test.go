@@ -685,31 +685,6 @@ func TestCheckSourceIDNeedsNoFiles(t *testing.T) {
 	}
 }
 
-// TestEmptyFile pins the seam's report of a file whose data is all
-// whitespace. A byte order mark is not whitespace, so a file that holds only
-// one still reaches the parser, as today.
-func TestEmptyFile(t *testing.T) {
-	tests := []struct {
-		name string
-		data []byte
-		want bool
-	}{
-		{name: "nil data", data: nil, want: true},
-		{name: "empty data", data: []byte{}, want: true},
-		{name: "spaces, tabs and newlines", data: []byte(" \t\r\n \n"), want: true},
-		{name: "one word", data: []byte("run"), want: false},
-		{name: "comment only", data: []byte("# a comment"), want: false},
-		{name: "byte order mark only", data: []byte("\xEF\xBB\xBF"), want: false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := emptyFile(tt.data); got != tt.want {
-				t.Errorf("emptyFile(%q) = %v, want %v", tt.data, got, tt.want)
-			}
-		})
-	}
-}
-
 // TestSortSourceTasks pins the listing order of the seam: the tasks of a
 // source arrive sorted by name, unless the source declares KeepOrder. The
 // cases set the field on synthetic sources, so no source ID enters the test.

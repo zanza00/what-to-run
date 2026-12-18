@@ -204,10 +204,11 @@ includes:
 
 // TestDiscoverTaskfile drives the seam for the two facts that the seam owns:
 // the order of the tasks and the report of a file that holds only whitespace.
-// YAML rejects whitespace that contains a tab, so that file keeps its parse
-// failure as a warning. The description of a cmds list stays a fact of the
-// parser, and its case sits here because its document declares two tasks, so
-// the want needs the order of the seam.
+// YAML rejects whitespace that contains a tab, so that file reports a warning.
+// YAML parses whitespace without a tab, so that file stays silent. The
+// description of a cmds list stays a fact of the parser, and its case sits
+// here because its document declares two tasks, so the want needs the order
+// of the seam.
 func TestDiscoverTaskfile(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -248,6 +249,11 @@ tasks:
 				{Source: "Taskfile.yml", Name: "build", Desc: "echo build && task lint && echo done", Args: []string{"task", "build"}},
 				{Source: "Taskfile.yml", Name: "lint", Desc: "Lint the code", Args: []string{"task", "lint"}},
 			},
+		},
+		{
+			name: "whitespace-only file without a tab declares no tasks",
+			in:   " \n  \n",
+			want: nil,
 		},
 		{
 			name:    "whitespace-only file that contains a tab reports a warning",

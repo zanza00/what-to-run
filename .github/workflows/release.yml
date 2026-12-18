@@ -358,12 +358,14 @@ jobs:
     # steps.credentials.outputs.npm_enabled. That output belongs to the
     # publish job, so the variable is read again here.
     #
-    # The check lives in scripts/check-npm-registry.py, the same script the
-    # republish workflow runs.
+    # The check lives in scripts/check-npm-registry.py. The republish
+    # workflow runs the same path at ref main. This job runs it at the tag
+    # commit.
     needs: publish
     if: vars.NPM_PUBLISH == 'true'
-    # The verify step polls until the registry serves every package. The
-    # propagation can take minutes.
+    # The verify step polls until the registry serves every package.
+    # scripts/check-npm-registry.py owns the poll budget. This timeout
+    # covers that budget.
     timeout-minutes: 15
     strategy:
       fail-fast: false

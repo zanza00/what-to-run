@@ -24,26 +24,26 @@ class WaitForRegistryTest(unittest.TestCase):
         self.addCleanup(os.environ.pop, "npm_config_cache", None)
 
     def test_returns_when_every_package_answers(self):
-        with patch.object(check, "is_published", return_value=True) as published:
-            check.wait_for_registry(self.packages, "1.2.3", "npm", self.cache, 60)
+        with patch.object(publisher, "published", return_value=True) as published:
+            check.wait_for_registry(self.packages, self.cache, 60)
         self.assertEqual(published.call_count, len(self.packages))
 
     def test_polls_every_package_not_only_the_root(self):
         # The v0.10.1 failure: the root package answered while the platform
         # packages still returned 404. A poll of the root alone would have
         # passed and the launcher run would have failed.
-        with patch.object(check, "is_published", return_value=True) as published:
-            check.wait_for_registry(self.packages, "1.2.3", "npm", self.cache, 60)
-        names = {call.args[1] for call in published.call_args_list}
+        with patch.object(publisher, "published", return_value=True) as published:
+            check.wait_for_registry(self.packages, self.cache, 60)
+        names = {call.args[0].name for call in published.call_args_list}
         self.assertEqual(names, set(self.packages))
         self.assertIn("what-to-run-linux-x64", names)
 
-    def test_retries_until_the_packages_answer(self):
+    def test_polls_until_the_packages_answer(self):
         answers = [False] * len(self.packages) + [True] * len(self.packages)
-        with patch.object(check, "is_published", side_effect=answers) as published:
+        with patch.object(publisher, "published", side_effect=answers) as published:
             slept = []
             check.wait_for_registry(
-                self.packages, "1.2.3", "npm", self.cache, 60,
+                self.packages, self.cache, 60,
                 clock=lambda: 0, sleep=slept.append,
             )
         self.assertEqual(published.call_count, 2 * len(self.packages))
@@ -51,17 +51,17 @@ class WaitForRegistryTest(unittest.TestCase):
 
     def test_each_round_reads_a_fresh_cache(self):
         # A cached 404 would hide the packages that appeared meanwhile, the
-        # way a cached incomplete install hid them from the old npx retry.
+        # way a cached incomplete install hid them from the old npx loop.
         caches = []
         answers = iter([False] * len(self.packages) + [True] * len(self.packages))
 
-        def fake_published(npm, name, version):
+        def fake_published(package):
             caches.append(os.environ["npm_config_cache"])
             return next(answers)
 
-        with patch.object(check, "is_published", side_effect=fake_published):
+        with patch.object(publisher, "published", side_effect=fake_published):
             check.wait_for_registry(
-                self.packages, "1.2.3", "npm", self.cache, 60,
+                self.packages, self.cache, 60,
                 clock=lambda: 0, sleep=lambda _: None,
             )
         first = caches[:len(self.packages)]
@@ -72,10 +72,10 @@ class WaitForRegistryTest(unittest.TestCase):
 
     def test_fails_naming_the_missing_packages_when_the_budget_ends(self):
         ticks = iter([0, 0, 61])
-        with patch.object(check, "is_published", return_value=False), \
+        with patch.object(publisher, "published", return_value=False), \
                 self.assertRaises(SystemExit) as raised:
             check.wait_for_registry(
-                self.packages, "1.2.3", "npm", self.cache, 60,
+                self.packages, self.cache, 60,
                 clock=lambda: next(ticks), sleep=lambda _: None,
             )
         message = str(raised.exception)
@@ -92,7 +92,7 @@ class MainTest(unittest.TestCase):
         """Run main with the registry and the launcher stubbed out."""
         with patch.object(sys, "argv", ["check", "--tag", "v1.2.3"]), \
                 patch.object(check, "resolve", side_effect=lambda tool: f"/fake/{tool}"), \
-                patch.object(check, "is_published", return_value=True) as published, \
+                patch.object(publisher, "published", return_value=True) as published, \
                 patch.object(check, "run_launcher", return_value=launcher) as run, \
                 contextlib.redirect_stdout(io.StringIO()) as out:
             check.main()
@@ -103,7 +103,7 @@ class MainTest(unittest.TestCase):
         output, published, run = self.run_main(launcher)
         self.assertEqual(run.call_count, 1)
         self.assertIn("wtr 1.2.3", output)
-        names = {call.args[1] for call in published.call_args_list}
+        names = {call.args[0].name for call in published.call_args_list}
         self.assertEqual(names, set(publisher.render("v1.2.3")))
 
     def test_fails_when_the_launcher_prints_another_version(self):

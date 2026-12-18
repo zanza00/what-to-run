@@ -21,6 +21,7 @@ the packages exist on the registry.
 
 import argparse
 import dataclasses
+import functools
 import json
 import os
 from pathlib import Path
@@ -211,21 +212,35 @@ def stage(directory, packages, assets):
     return staged
 
 
+@functools.lru_cache(maxsize=1)
+def npm_executable():
+    """Return the npm executable, resolved on the first call.
+
+    shutil.which resolves the .cmd shims on Windows, which subprocess
+    cannot find on its own.
+    """
+    path = shutil.which("npm")
+    if path is None:
+        raise SystemExit("The publisher needs npm on the PATH.")
+    return path
+
+
 def published(package):
     """True when that exact version already exists on the registry."""
     result = subprocess.run(
-        ["npm", "view", f"{package.name}@{package.version}", "version"],
+        [npm_executable(), "view", f"{package.name}@{package.version}", "version"],
         capture_output=True, text=True,
     )
     return result.returncode == 0 and result.stdout.strip() == package.version
 
 
 def publish(packages, directory, provenance):
+    npm = npm_executable()
     for package in packages.values():
         if published(package):
             print(f"{package.name} {package.version} is already on the registry")
             continue
-        command = ["npm", "publish", str(directory / package.name), "--access", "public"]
+        command = [npm, "publish", str(directory / package.name), "--access", "public"]
         if provenance:
             # The runner's OIDC token also proves that the workflow built
             # the tarball.

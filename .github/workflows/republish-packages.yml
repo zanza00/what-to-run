@@ -174,8 +174,9 @@ jobs:
     # docs/development.md.
     if: vars.NPM_PUBLISH == 'true'
     runs-on: ubuntu-latest
-    # The verify step polls until the registry serves every package. The
-    # propagation can take minutes.
+    # The verify step polls until the registry serves every package.
+    # scripts/check-npm-registry.py owns the poll budget. This timeout
+    # covers that budget.
     timeout-minutes: 15
     permissions:
       contents: read
@@ -217,13 +218,10 @@ jobs:
         run: >-
           python3 scripts/publish-npm.py --tag "$RELEASE_TAG"
           --artifact dist/checksums.txt
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.x'
       - name: Verify the registry
-        # The script owns the retry policy. Its docstring explains why it
-        # polls npm view instead of retrying npx.
+        # The script owns the poll policy. Its docstring explains why the
+        # poll uses npm view and never npx.
         shell: bash
         env:
           RELEASE_TAG: ${{ inputs.tag }}
-        run: python scripts/check-npm-registry.py --tag "$RELEASE_TAG"
+        run: python3 scripts/check-npm-registry.py --tag "$RELEASE_TAG"

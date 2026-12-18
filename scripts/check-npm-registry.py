@@ -11,8 +11,9 @@ dependency tree, and the next npx would read that cache instead of the
 registry. Every command reads a fresh cache directory, so each one asks the
 registry again.
 
-The package list comes from scripts/publish-npm.py, which owns the npm
-channel. The script imports it the way scripts/smoke-npm.py does.
+The package list and the registry check come from scripts/publish-npm.py,
+which owns the npm channel. The script imports it the way
+scripts/smoke-npm.py does.
 """
 
 import argparse
@@ -58,21 +59,7 @@ def use_fresh_cache(directory):
     os.environ["npm_config_cache"] = str(directory)
 
 
-def is_published(npm, name, version):
-    """True when the registry serves that exact version of the package.
-
-    The check matches publisher.published. This script resolves the
-    executable first: on Windows npm is a .cmd shim, which subprocess
-    cannot find on its own.
-    """
-    result = subprocess.run(
-        [npm, "view", f"{name}@{version}", "version"],
-        capture_output=True, text=True,
-    )
-    return result.returncode == 0 and result.stdout.strip() == version
-
-
-def wait_for_registry(packages, version, npm, cache_root, seconds,
+def wait_for_registry(packages, cache_root, seconds,
                       clock=time.monotonic, sleep=time.sleep):
     """Poll every package until the registry serves them all.
 
@@ -85,7 +72,8 @@ def wait_for_registry(packages, version, npm, cache_root, seconds,
         attempt += 1
         use_fresh_cache(cache_root / f"round-{attempt}")
         missing = [
-            name for name in packages if not is_published(npm, name, version)
+            package.name for package in packages.values()
+            if not publisher.published(package)
         ]
         if not missing:
             return
@@ -114,11 +102,10 @@ def main():
     args = parser.parse_args()
     version = publisher.version_of(args.tag)
     packages = publisher.render(args.tag)
-    npm = resolve("npm")
     npx = resolve("npx")
     with tempfile.TemporaryDirectory(prefix="wtr-npm-verify.") as directory:
         cache_root = Path(directory)
-        wait_for_registry(packages, version, npm, cache_root, POLL_SECONDS)
+        wait_for_registry(packages, cache_root, POLL_SECONDS)
         print(
             f"All {len(packages)} packages of {args.tag} answer on the registry.",
             flush=True,

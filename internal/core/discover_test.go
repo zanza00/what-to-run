@@ -710,10 +710,10 @@ func TestEmptyFile(t *testing.T) {
 	}
 }
 
-// TestSortSourceTasks pins the seam's order: the tasks of a source arrive
-// sorted by name, unless the source declares KeepOrder. The keep-order cases
-// pin the laws of make and hatch through the field, not through their IDs:
-// the order they keep is the listing of the tool itself.
+// TestSortSourceTasks pins the listing order of the seam: the tasks of a
+// source arrive sorted by name, unless the source declares KeepOrder. The
+// cases set the field on synthetic sources, so no source ID enters the test.
+// The registry table in sources_test.go pins that make and hatch set it.
 func TestSortSourceTasks(t *testing.T) {
 	tests := []struct {
 		name      string
@@ -737,13 +737,13 @@ func TestSortSourceTasks(t *testing.T) {
 			want: nil,
 		},
 		{
-			name:      "keep order keeps the order of the file",
+			name:      "keep order returns the parser order unchanged",
 			keepOrder: true,
 			in:        []Task{{Name: "build"}, {Name: "test"}, {Name: "clean"}, {Name: "run"}},
 			want:      []Task{{Name: "build"}, {Name: "test"}, {Name: "clean"}, {Name: "run"}},
 		},
 		{
-			name:      "keep order keeps the order of the environments",
+			name:      "keep order returns colon-separated names unchanged",
 			keepOrder: true,
 			in:        []Task{{Name: "default:z"}, {Name: "default-dev:a"}},
 			want:      []Task{{Name: "default:z"}, {Name: "default-dev:a"}},

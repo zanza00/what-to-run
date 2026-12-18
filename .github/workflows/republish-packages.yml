@@ -174,7 +174,9 @@ jobs:
     # docs/development.md.
     if: vars.NPM_PUBLISH == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # The verify step polls until the registry serves every package. The
+    # propagation can take minutes.
+    timeout-minutes: 15
     permissions:
       contents: read
       # The OIDC token authenticates the publish and signs the provenance
@@ -215,27 +217,13 @@ jobs:
         run: >-
           python3 scripts/publish-npm.py --tag "$RELEASE_TAG"
           --artifact dist/checksums.txt
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
       - name: Verify the registry
+        # The script owns the retry policy. Its docstring explains why it
+        # polls npm view instead of retrying npx.
         shell: bash
         env:
           RELEASE_TAG: ${{ inputs.tag }}
-        run: |
-          version="${RELEASE_TAG#v}"
-          # The registry is eventually consistent. A version can answer 404
-          # for a few seconds after the publish.
-          ready=""
-          # The counter only bounds the retries. No code reads its value.
-          for _attempt in $(seq 10); do
-            if npx --yes "what-to-run@$version" --version >/dev/null 2>&1; then
-              ready=yes
-              break
-            fi
-            sleep 6
-          done
-          if [ -z "$ready" ]; then
-            echo "what-to-run@$version does not run after 60 seconds." >&2
-            exit 1
-          fi
-          output=$(npx --yes "what-to-run@$version" --version)
-          echo "$output"
-          test "$output" = "wtr $version"
+        run: python scripts/check-npm-registry.py --tag "$RELEASE_TAG"

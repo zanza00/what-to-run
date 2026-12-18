@@ -1173,8 +1173,8 @@ func TestParseJustfileImportHome(t *testing.T) {
 // order.
 func TestJustfileSourceFiles(t *testing.T) {
 	want := []string{"justfile", "Justfile", ".justfile"}
-	if got := justfileSource(osFiles{}).Files; !reflect.DeepEqual(got, want) {
-		t.Errorf("justfileSource(osFiles{}).Files = %v, want %v", got, want)
+	if got := justfileSource().Files; !reflect.DeepEqual(got, want) {
+		t.Errorf("justfileSource().Files = %v, want %v", got, want)
 	}
 }
 
@@ -1186,7 +1186,7 @@ func TestDiscoverJustfileFirstFileWins(t *testing.T) {
 	writeFile(t, dir, ".justfile", "dot-only:\n    echo dot\n")
 	writeFile(t, dir, "justfile", "local-only:\n    echo local\n")
 
-	tasks, warn := discoverSource(osFiles{}, justfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, justfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -1202,7 +1202,7 @@ func TestDiscoverJustfileDotFallback(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, ".justfile", "# Build the app\nbuild:\n    echo build\n")
 
-	tasks, warn := discoverSource(osFiles{}, justfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, justfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -1218,7 +1218,7 @@ func TestDiscoverJustfileDotFallback(t *testing.T) {
 func TestDiscoverJustfileImports(t *testing.T) {
 	dir := "testdata/justfile-imports"
 
-	tasks, warn := discoverSource(osFiles{}, justfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, justfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -1237,7 +1237,7 @@ func TestDiscoverJustfileImports(t *testing.T) {
 func TestDiscoverJustfileModules(t *testing.T) {
 	dir := "testdata/justfile-modules"
 
-	tasks, warn := discoverSource(osFiles{}, justfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, justfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -1251,7 +1251,7 @@ func TestDiscoverJustfileModules(t *testing.T) {
 }
 
 func TestDiscoverJustfileMissingFile(t *testing.T) {
-	got, warn := discoverSource(osFiles{}, justfileSource(osFiles{}), t.TempDir())
+	got, warn := discoverSource(osFiles{}, justfileSource(), t.TempDir())
 	if warn != nil || got != nil {
 		t.Errorf("discoverSource() on an empty dir = %v, %v; want nil, nil", got, warn)
 	}

@@ -9,33 +9,31 @@ import (
 )
 
 // packageJSONSource returns the source for the package.json of the project.
-// runnerOverride is the package_manager setting of the rc file, empty when it
-// is unset.
-func packageJSONSource(runnerOverride string, files Files) source {
+// The package manager setting of the rc file reaches the parser at call time,
+// through the parseInput.
+func packageJSONSource() source {
 	return source{
 		SourceInfo: SourceInfo{
 			ID:    "npm",
 			Label: "package.json",
 			Files: []string{"package.json"},
 		},
-		Parse: func(dir, _ string, data []byte) ([]Task, error) {
-			return parsePackageScripts(files, dir, data, runnerOverride)
-		},
+		Parse: parsePackageScripts,
 	}
 }
 
 // parsePackageScripts returns the scripts that package.json declares. Each
 // script runs through the package manager in use.
-func parsePackageScripts(files Files, dir string, data []byte, runnerOverride string) ([]Task, error) {
+func parsePackageScripts(in parseInput) ([]Task, error) {
 	var pkg struct {
 		Scripts        map[string]string `json:"scripts"`
 		PackageManager string            `json:"packageManager"`
 	}
-	if err := json.Unmarshal(data, &pkg); err != nil {
+	if err := json.Unmarshal(in.Data, &pkg); err != nil {
 		return nil, err
 	}
 
-	runner := packageRunner(files, dir, pkg.PackageManager, runnerOverride)
+	runner := packageRunner(in.Files, in.Dir, pkg.PackageManager, in.PackageManager)
 	var tasks []Task
 	for name := range pkg.Scripts {
 		tasks = append(tasks, Task{

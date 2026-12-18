@@ -25,11 +25,11 @@ func pipenvSource() source {
 // so the body of a script is its description, as display text and never a
 // promise of the executed command. An entry that is not a script shape is
 // skipped.
-func parsePipenv(_, _ string, data []byte) ([]Task, error) {
+func parsePipenv(in parseInput) ([]Task, error) {
 	var doc struct {
 		Scripts map[string]any `toml:"scripts"`
 	}
-	if err := toml.Unmarshal(data, &doc); err != nil {
+	if err := toml.Unmarshal(in.Data, &doc); err != nil {
 		return nil, err
 	}
 

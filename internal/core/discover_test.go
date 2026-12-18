@@ -96,7 +96,12 @@ func TestDiscoverPackageScripts(t *testing.T) {
 				writeFile(t, dir, lock, "")
 			}
 
-			got, warn := discoverSource(osFiles{}, packageJSONSource(tt.runner, osFiles{}), dir)
+			// The package-level seam defaults the package manager setting to
+			// empty, so this test sets the rc setting on the discovery state
+			// directly, the way Discover does.
+			d := newDiscovery(osFiles{}, dir)
+			d.packageManager = tt.runner
+			got, warn := d.discoverSource(packageJSONSource())
 			if tt.wantErr {
 				if warn == nil {
 					t.Fatal("discoverSource() succeeded, want error")
@@ -117,7 +122,7 @@ func TestDiscoverPackageScripts(t *testing.T) {
 }
 
 func TestDiscoverPackageScriptsMissingFile(t *testing.T) {
-	got, warn := discoverSource(osFiles{}, packageJSONSource("", osFiles{}), t.TempDir())
+	got, warn := discoverSource(osFiles{}, packageJSONSource(), t.TempDir())
 	if warn != nil || got != nil {
 		t.Errorf("discoverSource() on an empty dir = %v, %v; want nil, nil", got, warn)
 	}
@@ -171,7 +176,7 @@ func TestParseMakeTargetsDeduplicates(t *testing.T) {
 // project, which is the build entry point of the repository. Every task that a
 // contributor types must reach the picker with its description.
 func TestDiscoverTaskfileOfThisRepo(t *testing.T) {
-	tasks, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), "../..")
+	tasks, warn := discoverSource(osFiles{}, taskfileSource(), "../..")
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -253,8 +258,8 @@ func TestDiscoverSourcePassesFileNameToParser(t *testing.T) {
 			var gotData []byte
 			src := source{
 				SourceInfo: SourceInfo{ID: "probe", Label: "probe", Files: []string{"first.cfg", "second.cfg"}},
-				Parse: func(dir, name string, data []byte) ([]Task, error) {
-					gotDir, gotName, gotData = dir, name, data
+				Parse: func(in parseInput) ([]Task, error) {
+					gotDir, gotName, gotData = in.Dir, in.Name, in.Data
 					return nil, nil
 				},
 			}
@@ -566,9 +571,9 @@ func TestDiscoverWarningReadAndParseShareKey(t *testing.T) {
 // suggests the ID of that source. A package manager points at npm, a near miss
 // in case suggests the exact ID, and an unknown name lists the known IDs. Two
 // sources that share a file name list both IDs. The test builds the real
-// registry through missingFiles, so validation needs no filesystem.
+// registry from the pure constructors, so validation needs no filesystem.
 func TestCheckSourceID(t *testing.T) {
-	registry := defaultSources(Settings{}, missingFiles{})
+	registry := defaultSources()
 
 	t.Run("every ID is valid", func(t *testing.T) {
 		for _, src := range registry {
@@ -664,12 +669,10 @@ func TestCheckSourceID(t *testing.T) {
 	}
 }
 
-// TestCheckSourceIDNeedsNoFiles: the exported wrapper builds the real registry
-// through missingFiles, so it validates from a directory that holds no project
-// file.
+// TestCheckSourceIDNeedsNoFiles: the registry builds from pure constructors,
+// so CheckSourceID validates IDs without any filesystem. Every ID passes, and
+// a file name suggests the ID of its source.
 func TestCheckSourceIDNeedsNoFiles(t *testing.T) {
-	t.Chdir(t.TempDir())
-
 	for _, info := range Sources() {
 		if err := CheckSourceID(info.ID); err != nil {
 			t.Errorf("CheckSourceID(%q) = %v, want nil", info.ID, err)

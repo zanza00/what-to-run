@@ -22,7 +22,7 @@ const upwardSearchDir = "testdata/upward-search"
 func TestDiscoverSourceSearchesParentsJust(t *testing.T) {
 	dir := filepath.Join(upwardSearchDir, "a", "b")
 
-	tasks, warn := discoverSource(osFiles{}, justfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, justfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -37,7 +37,7 @@ func TestDiscoverSourceSearchesParentsJust(t *testing.T) {
 func TestDiscoverSourceSearchesParentsTask(t *testing.T) {
 	dir := filepath.Join(upwardSearchDir, "a", "b")
 
-	tasks, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -53,7 +53,7 @@ func TestDiscoverSourceSearchesParentsTask(t *testing.T) {
 func TestDiscoverSourceDoesNotSearchParentsForPackageJSON(t *testing.T) {
 	dir := filepath.Join(upwardSearchDir, "a", "b")
 
-	got, warn := discoverSource(osFiles{}, packageJSONSource("", osFiles{}), dir)
+	got, warn := discoverSource(osFiles{}, packageJSONSource(), dir)
 	if warn != nil || got != nil {
 		t.Errorf("discoverSource() from a subdirectory = %v, %v; want nil, nil", got, warn)
 	}
@@ -61,13 +61,13 @@ func TestDiscoverSourceDoesNotSearchParentsForPackageJSON(t *testing.T) {
 
 // TestRegistryInvariants pins the metadata that every built-in source carries:
 // IDs, labels, display files, candidate order, parse functions and parent
-// search. The test builds the registry through missingFiles, which proves that
+// search. The test builds the registry from pure constructors, which proves that
 // the metadata needs no disk. It also runs the checks against broken fixtures,
 // so the failure messages are part of the test. The cases whose point is a
 // position keep their indices. Their comments state what that position
 // tests.
 func TestRegistryInvariants(t *testing.T) {
-	if errs := checkRegistry(defaultSources(Settings{}, missingFiles{})); len(errs) != 0 {
+	if errs := checkRegistry(defaultSources()); len(errs) != 0 {
 		t.Fatalf("defaultSources() invariants = %v, want none", errs)
 	}
 
@@ -213,7 +213,7 @@ func TestRegistryInvariants(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			errs := checkRegistry(tt.mutate(cloneSources(defaultSources(Settings{}, missingFiles{}))))
+			errs := checkRegistry(tt.mutate(cloneSources(defaultSources())))
 			if len(errs) == 0 {
 				t.Fatal("checkRegistry() = nil, want an error")
 			}
@@ -548,7 +548,7 @@ func TestDiscoverSourceNearestDirectoryWins(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	tasks, warn := discoverSource(osFiles{}, justfileSource(osFiles{}), grandchild)
+	tasks, warn := discoverSource(osFiles{}, justfileSource(), grandchild)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -557,7 +557,7 @@ func TestDiscoverSourceNearestDirectoryWins(t *testing.T) {
 		t.Errorf("discoverSource() from the grandchild = %+v, want %+v", tasks, want)
 	}
 
-	tasks, warn = discoverSource(osFiles{}, justfileSource(osFiles{}), child)
+	tasks, warn = discoverSource(osFiles{}, justfileSource(), child)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -572,7 +572,7 @@ func TestDiscoverSourceNearestDirectoryWins(t *testing.T) {
 func TestDiscoverSourceSearchesParentsFromDot(t *testing.T) {
 	t.Chdir(filepath.Join(upwardSearchDir, "a", "b"))
 
-	tasks, warn := discoverSource(osFiles{}, justfileSource(osFiles{}), ".")
+	tasks, warn := discoverSource(osFiles{}, justfileSource(), ".")
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}

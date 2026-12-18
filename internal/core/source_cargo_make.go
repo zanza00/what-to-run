@@ -31,11 +31,11 @@ type cargoTask struct {
 // parseCargoMakefile returns the cargo-make tasks that the [tasks] section of
 // the project's Makefile.toml declares. It skips private and disabled tasks,
 // because the picker could not run them directly.
-func parseCargoMakefile(_, _ string, data []byte) ([]Task, error) {
+func parseCargoMakefile(in parseInput) ([]Task, error) {
 	var doc struct {
 		Tasks map[string]cargoTask `toml:"tasks"`
 	}
-	if err := toml.Unmarshal(data, &doc); err != nil {
+	if err := toml.Unmarshal(in.Data, &doc); err != nil {
 		return nil, err
 	}
 

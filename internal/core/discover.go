@@ -29,6 +29,7 @@ import (
 	"fmt"
 	"io/fs"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -79,6 +80,41 @@ func (s SourceInfo) DisplayFile() string {
 	return s.Files[0]
 }
 
+// parseInput is the input of one parse of a winning file. readSourceFile
+// assembles it at call time and hands it to the parser of the source. The
+// dependencies of a parser travel in this struct instead of closing over the
+// constructor of the source, so every constructor stays pure and the registry
+// needs no wiring. The settings of the rc file do not travel whole: a parser
+// reads only the one value it needs, and cannot see the disable list or the
+// rc tasks.
+type parseInput struct {
+	// Files is the port that the parser reads through for sibling files,
+	// such as lock files and included files. It is the same read cache that
+	// read the winning file, so the read law covers the parser reads too.
+	Files Files
+
+	// GOOS is the operating system that the parser targets. The justfile
+	// parser uses it to pick the recipes that the platform runs.
+	GOOS string
+
+	// PackageManager is the package_manager setting of the rc file, empty
+	// when the rc file does not set it. Only the package.json parser reads
+	// it.
+	PackageManager string
+
+	// Dir is the directory that contains the winning file. The parser
+	// resolves the paths of sibling files against it.
+	Dir string
+
+	// Name is the base name of the winning file. A source with several
+	// candidate files dispatches on it, such as tox, which reads INI and
+	// TOML files.
+	Name string
+
+	// Data is the content of the winning file.
+	Data []byte
+}
+
 // source is one family of project files. To add a source, write a SourceInfo
 // literal in defaultSources and a parser function. The framework does the rest.
 // The registry order is the discovery order, and sortSourceTasks at the seam
@@ -86,11 +122,10 @@ func (s SourceInfo) DisplayFile() string {
 type source struct {
 	SourceInfo
 
-	// Parse turns the content of the winning file into tasks. It receives the
-	// directory that contains the file, for sibling lookups (lock files,
-	// referenced files), the base name of the winning file, and the bytes of
-	// the file. The framework stamps Task.Source, not the parser.
-	Parse func(dir, name string, data []byte) ([]Task, error)
+	// Parse turns the winning file into tasks. readSourceFile assembles the
+	// parseInput at call time and hands it over. The framework stamps
+	// Task.Source, not the parser.
+	Parse func(parseInput) ([]Task, error)
 }
 
 // Settings is the part of the rc file that reaches task discovery.
@@ -115,14 +150,15 @@ type RCTask struct {
 	Cwd         string
 }
 
-// defaultSources returns the built-in sources in display order. It wires in the
-// rc file settings that reach the sources.
-func defaultSources(settings Settings, files Files) []source {
+// defaultSources returns the built-in sources in display order. The
+// constructors are pure: every dependency reaches the parsers at call time,
+// through the parseInput that readSourceFile assembles.
+func defaultSources() []source {
 	return []source{
-		packageJSONSource(settings.PackageManager, files),
+		packageJSONSource(),
 		makeSource(),
-		taskfileSource(files),
-		justfileSource(files),
+		taskfileSource(),
+		justfileSource(),
 		cargoMakeSource(),
 		cargoAliasSource(),
 		devboxSource(),
@@ -141,7 +177,7 @@ func defaultSources(settings Settings, files Files) []source {
 // Sources returns the built-in sources in display order. The result is a copy,
 // so a change to it does not affect discovery.
 func Sources() []SourceInfo {
-	srcs := defaultSources(Settings{}, missingFiles{})
+	srcs := defaultSources()
 	infos := make([]SourceInfo, len(srcs))
 	for i, src := range srcs {
 		infos[i] = src.SourceInfo
@@ -150,23 +186,13 @@ func Sources() []SourceInfo {
 	return infos
 }
 
-// missingFiles is the Files implementation used to build metadata. Every path
-// is missing.
-type missingFiles struct{}
-
-var _ Files = missingFiles{}
-
-func (missingFiles) ReadFile(string) ([]byte, error)    { return nil, fs.ErrNotExist }
-func (missingFiles) Exists(string) bool                 { return false }
-func (missingFiles) ReadDir(string) ([]DirEntry, error) { return nil, fs.ErrNotExist }
-
 // CheckSourceID returns nil when name is the ID of a built-in source. The error
 // explains why it is not one. It names a file that a source reads (with the ID
 // to use instead), a package manager (to disable package.json scripts, use
 // "npm"), a near miss in case (with the ID), or an unknown name (with the list
 // of valid IDs).
 func CheckSourceID(name string) error {
-	return checkSourceID(defaultSources(Settings{}, missingFiles{}), name)
+	return checkSourceID(defaultSources(), name)
 }
 
 // checkSourceID validates name against the given registry. It takes the sources
@@ -312,21 +338,34 @@ func (p *parentLevels) build() ([]parentLevel, error) {
 }
 
 // discovery holds the state that one Discover shares across its sources: the
-// read cache over the Files port and the parent levels of the project
-// directory. The registry loop is the outermost loop, and every enabled
-// source runs through the same state.
+// read cache over the Files port, the parent levels of the project directory,
+// and the values that readSourceFile hands to every parser at call time. The
+// registry loop is the outermost loop, and every enabled source runs through
+// the same state.
 type discovery struct {
 	cache   *readCache
 	parents *parentLevels
 	dir     string
+
+	// goos is the GOOS that the parsers see. It is runtime.GOOS, and a test
+	// can set another one on the state it builds.
+	goos string
+
+	// packageManager is the package_manager setting of the rc file, empty
+	// when the rc file does not set it. Discover copies it here, and the
+	// package.json parser reads it from the parseInput.
+	packageManager string
 }
 
 // newDiscovery builds the state that one Discover shares across its sources.
+// The call-time values start at their defaults: runtime.GOOS and no package
+// manager setting.
 func newDiscovery(files Files, dir string) *discovery {
 	return &discovery{
 		cache:   newReadCache(files),
 		parents: newParentLevels(dir),
 		dir:     dir,
+		goos:    runtime.GOOS,
 	}
 }
 
@@ -341,7 +380,7 @@ func newDiscovery(files Files, dir string) *discovery {
 func (d *discovery) discoverSource(src source) ([]Task, *Warning) {
 	// Read the project directory through the path of the caller, so an
 	// in-memory Files keyed by relative names still matches.
-	tasks, found, warn := readSourceFile(d.cache, src, d.dir, "")
+	tasks, found, warn := d.readSourceFile(src, d.dir, "")
 	if found || warn != nil || !src.SearchParents {
 		return tasks, warn
 	}
@@ -354,7 +393,7 @@ func (d *discovery) discoverSource(src source) ([]Task, *Warning) {
 		return nil, &w
 	}
 	for _, level := range levels {
-		tasks, found, warn := readSourceFile(d.cache, src, level.dir, level.prefix)
+		tasks, found, warn := d.readSourceFile(src, level.dir, level.prefix)
 		if found || warn != nil {
 			return tasks, warn
 		}
@@ -372,21 +411,23 @@ func discoverSource(files Files, src source, dir string) ([]Task, *Warning) {
 }
 
 // readSourceFile reads the first candidate file of src that exists in dir and
-// runs the parser on it. This function owns the law of the empty file: a file
-// that holds only whitespace reports like a missing one, with no parser call
-// and no warning. The package.json source is the exception, because JSON
-// parses no empty document, so its empty file keeps its parse failure as a
-// warning. sortSourceTasks owns the order of the tasks that come back.
-// prefix is the path of the directory relative to the project directory, and
-// it is empty for the project directory itself: the badge is the file name
-// there and prefix/name above it. found reports whether the function read a
-// file, whether it parsed or not. The warning keys on the leaf name, never on
-// the badge, and a read failure and a parse failure of one file produce the
-// same warning.
-func readSourceFile(files Files, src source, dir, prefix string) (tasks []Task, found bool, warn *Warning) {
+// runs the parser on it. It assembles the parseInput of the parse at call
+// time: the read cache that reads the file is the port that the parser reads
+// through, so the read law covers the parser reads too. This method owns the
+// law of the empty file: a file that holds only whitespace reports like a
+// missing one, with no parser call and no warning. The package.json source is
+// the exception, because JSON parses no empty document, so its empty file
+// keeps its parse failure as a warning. sortSourceTasks owns the order of the
+// tasks that come back. prefix is the path of the directory relative to the
+// project directory, and it is empty for the project directory itself: the
+// badge is the file name there and prefix/name above it. found reports whether
+// the method read a file, whether it parsed or not. The warning keys on the
+// leaf name, never on the badge, and a read failure and a parse failure of one
+// file produce the same warning.
+func (d *discovery) readSourceFile(src source, dir, prefix string) (tasks []Task, found bool, warn *Warning) {
 	for _, name := range src.Files {
 		path := filepath.Join(dir, name)
-		data, err := files.ReadFile(path)
+		data, err := d.cache.ReadFile(path)
 		if errors.Is(err, fs.ErrNotExist) {
 			continue
 		}
@@ -404,7 +445,14 @@ func readSourceFile(files Files, src source, dir, prefix string) (tasks []Task, 
 			// the file was read, and the parent search stops here too.
 			return nil, true, nil
 		}
-		tasks, err := src.Parse(filepath.Dir(path), name, data)
+		tasks, err := src.Parse(parseInput{
+			Files:          d.cache,
+			GOOS:           d.goos,
+			PackageManager: d.packageManager,
+			Dir:            filepath.Dir(path),
+			Name:           name,
+			Data:           data,
+		})
 		if err != nil {
 			w := NewSourceWarning(src.ID, name, fmt.Sprintf("%s: %v", badge, err))
 			return nil, true, &w
@@ -495,7 +543,8 @@ func rcTasks(settings Settings, dir string) []Task {
 // the number of sources.
 func Discover(files Files, dir string, settings Settings) ([]Task, []Warning) {
 	d := newDiscovery(files, dir)
-	sources, warns := enabledSources(defaultSources(settings, d.cache), settings.Disable)
+	d.packageManager = settings.PackageManager
+	sources, warns := enabledSources(defaultSources(), settings.Disable)
 
 	rc := rcTasks(settings, dir)
 	shadowed := make(map[string]bool, len(rc))

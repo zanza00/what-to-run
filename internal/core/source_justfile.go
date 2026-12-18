@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -15,7 +14,7 @@ import (
 // three file names that just itself looks for, in that order. Like just, it also
 // looks in the parent directories of the project directory and follows the
 // local imports and modules of the file.
-func justfileSource(files Files) source {
+func justfileSource() source {
 	return source{
 		SourceInfo: SourceInfo{
 			ID:            "just",
@@ -23,9 +22,11 @@ func justfileSource(files Files) source {
 			Files:         []string{"justfile", "Justfile", ".justfile"},
 			SearchParents: true,
 		},
-		Parse: func(dir, _ string, data []byte) ([]Task, error) {
+		Parse: func(in parseInput) ([]Task, error) {
 			// The parse cannot fail, so the seam always receives nil.
-			return parseJustfileFor(runtime.GOOS, files, dir, data), nil
+			// parseJustfileFor keeps its own signature, because the package
+			// tests call it directly with an explicit goos.
+			return parseJustfileFor(in.GOOS, in.Files, in.Dir, in.Data), nil
 		},
 	}
 }

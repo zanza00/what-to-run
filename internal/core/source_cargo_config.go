@@ -29,11 +29,11 @@ func cargoAliasSource() source {
 // (zellij's q -> x -> xtask). Shell aliases ("!...") are shown verbatim. An
 // entry that is not a string, or whose expansion is empty, is skipped,
 // because cargo would not run it either.
-func parseCargoConfig(_, _ string, data []byte) ([]Task, error) {
+func parseCargoConfig(in parseInput) ([]Task, error) {
 	var doc struct {
 		Alias map[string]any `toml:"alias"`
 	}
-	if err := toml.Unmarshal(data, &doc); err != nil {
+	if err := toml.Unmarshal(in.Data, &doc); err != nil {
 		return nil, err
 	}
 

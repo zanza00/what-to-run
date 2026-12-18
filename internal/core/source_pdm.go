@@ -27,7 +27,7 @@ func pdmSource() source {
 // help text and otherwise from the raw body, which is display text and never
 // a promise of the executed command. An entry that is not a script shape is
 // skipped.
-func parsePdm(_, _ string, data []byte) ([]Task, error) {
+func parsePdm(in parseInput) ([]Task, error) {
 	var doc struct {
 		Tool struct {
 			Pdm struct {
@@ -35,7 +35,7 @@ func parsePdm(_, _ string, data []byte) ([]Task, error) {
 			} `toml:"pdm"`
 		} `toml:"tool"`
 	}
-	if err := toml.Unmarshal(data, &doc); err != nil {
+	if err := toml.Unmarshal(in.Data, &doc); err != nil {
 		return nil, err
 	}
 

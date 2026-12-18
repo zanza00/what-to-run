@@ -49,12 +49,11 @@ the task needs.
   `os/exec` for `Task.Command`, and keeps the Windows `SysProcAttr` in
   `command_windows.go`; `shellCommandFor(goos, ...)` keeps the platform shell
   testable.
-- Adding a source: a `SourceInfo` literal (a lowercase kebab-case `ID` naming
-  the tool, plus `Label`, `Files`,
-  `SearchParents`, and `DisplayFileOverride` when the empty screen shows another
-  file), its parser in `internal/core/source_<name>.go`, one line in
-  `defaultSources`, and table-driven tests. `TestRegistryInvariants` enforces the
-  metadata. The docs row and the README bullet are in the `docs-writing` skill, and
+- Adding a source: a `SourceInfo` literal (the doc comment of `SourceInfo` in
+  `internal/core/discover.go` lists every field and its rule), its parser in
+  `internal/core/source_<name>.go`, one line in `defaultSources`, and
+  table-driven tests. `TestRegistryInvariants` enforces the metadata. The docs
+  row and the README bullet are in the `docs-writing` skill, and
   `cmd/wtr/docs_test.go` fails until both exist. An unknown `package.json` shape
   belongs in the matching `source_*.go`.
 - `task build` compiles `cmd/wtr` into `bin/wtr`. The invoked name appears in

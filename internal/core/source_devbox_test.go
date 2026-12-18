@@ -67,9 +67,14 @@ func TestDiscoverDevboxTasks(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name: "empty file",
-			file: "",
-			want: nil,
+			name:    "empty file reports a warning",
+			file:    "",
+			wantErr: true,
+		},
+		{
+			name:    "byte order mark only file reports a warning",
+			file:    "\xEF\xBB\xBF",
+			wantErr: true,
 		},
 		{
 			name: "no shell.scripts object",

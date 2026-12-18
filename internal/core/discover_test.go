@@ -685,31 +685,6 @@ func TestCheckSourceIDNeedsNoFiles(t *testing.T) {
 	}
 }
 
-// TestEmptyFile pins the seam's report of a file whose data is all
-// whitespace. A byte order mark is not whitespace, so a file that holds only
-// one still reaches the parser, as today.
-func TestEmptyFile(t *testing.T) {
-	tests := []struct {
-		name string
-		data []byte
-		want bool
-	}{
-		{name: "nil data", data: nil, want: true},
-		{name: "empty data", data: []byte{}, want: true},
-		{name: "spaces, tabs and newlines", data: []byte(" \t\r\n \n"), want: true},
-		{name: "one word", data: []byte("run"), want: false},
-		{name: "comment only", data: []byte("# a comment"), want: false},
-		{name: "byte order mark only", data: []byte("\xEF\xBB\xBF"), want: false},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if got := emptyFile(tt.data); got != tt.want {
-				t.Errorf("emptyFile(%q) = %v, want %v", tt.data, got, tt.want)
-			}
-		})
-	}
-}
-
 // TestSortSourceTasks pins the listing order of the seam: the tasks of a
 // source arrive sorted by name, unless the source declares KeepOrder. The
 // cases set the field on synthetic sources, so no source ID enters the test.
@@ -760,11 +735,12 @@ func TestSortSourceTasks(t *testing.T) {
 	}
 }
 
-// TestDiscoverSourceEmptyFileLikeMissing pins the seam's first law through a
-// source that searches parents: a file that holds only whitespace reports
-// like a missing one with no tasks and no warning, and the search does not
-// continue above it, because a file was read.
-func TestDiscoverSourceEmptyFileLikeMissing(t *testing.T) {
+// TestDiscoverSourceEmptyFileStopsParentSearch pins where the parent search
+// stops through a source that searches parents. The search stops at the
+// nearest file that was read, even when that file declares no tasks. The
+// empty and whitespace-only documents stay silent because the TOML format
+// parses them.
+func TestDiscoverSourceEmptyFileStopsParentSearch(t *testing.T) {
 	tests := []struct {
 		name     string
 		emptyDoc string

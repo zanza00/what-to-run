@@ -203,15 +203,18 @@ includes:
 }
 
 // TestDiscoverTaskfile drives the seam for the two facts that the seam owns:
-// the order of the tasks and the report of a file that holds only
-// whitespace. The description of a cmds list stays a fact of the parser, and
-// its case sits here because its document declares two tasks, so the want
-// needs the order of the seam.
+// the order of the tasks and the report of a file that holds only whitespace.
+// YAML rejects whitespace that contains a tab, so that file reports a warning.
+// YAML parses whitespace without a tab, so that file stays silent. The
+// description of a cmds list stays a fact of the parser, and its case sits
+// here because its document declares two tasks, so the want needs the order
+// of the seam.
 func TestDiscoverTaskfile(t *testing.T) {
 	tests := []struct {
-		name string
-		in   string
-		want []Task
+		name    string
+		in      string
+		want    []Task
+		wantErr bool
 	}{
 		{
 			name: "tasks arrive sorted by name",
@@ -248,9 +251,14 @@ tasks:
 			},
 		},
 		{
-			name: "whitespace-only file declares no tasks",
-			in:   " \n\t\n",
+			name: "whitespace-only file without a tab declares no tasks",
+			in:   " \n  \n",
 			want: nil,
+		},
+		{
+			name:    "whitespace-only file that contains a tab reports a warning",
+			in:      " \n\t\n",
+			wantErr: true,
 		},
 	}
 
@@ -260,6 +268,15 @@ tasks:
 			writeFile(t, dir, "Taskfile.yml", tt.in)
 
 			got, warn := discoverSource(osFiles{}, taskfileSource(), dir)
+			if tt.wantErr {
+				if warn == nil {
+					t.Fatal("discoverSource() succeeded, want error")
+				}
+				if !strings.Contains(warn.Error(), "Taskfile.yml") {
+					t.Errorf("error = %q, want it to mention Taskfile.yml", warn)
+				}
+				return
+			}
 			if warn != nil {
 				t.Fatalf("discoverSource() error = %v", warn)
 			}

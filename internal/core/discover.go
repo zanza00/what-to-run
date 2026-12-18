@@ -24,7 +24,6 @@
 package core
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -411,24 +410,24 @@ func (d *discovery) discoverSource(src source) ([]Task, *Warning) {
 // state of one Discover for this source alone, so the read law and the
 // parent levels hold for the single source as they hold for the sources of
 // the registry. The package tests run one source at a time through this
-// seam.
+// seam. A test that needs a non-default call-time value builds the state
+// directly, the way Discover does.
 func discoverSource(files Files, src source, dir string) ([]Task, *Warning) {
 	return newDiscovery(files, dir).discoverSource(src)
 }
 
 // readSourceFile reads the first candidate file of src that exists in dir and
-// runs the parser on it. It assembles the parseInput of the parse at call
-// time: the read cache that reads the file is the port that the parser reads
-// through, so the read law covers the parser reads too. This method owns the
-// law of the empty file: a file that holds only whitespace reports like a
-// missing one, with no parser call and no warning. The package.json source is
-// the exception, because JSON parses no empty document, so its empty file
-// keeps its parse failure as a warning. sortSourceTasks owns the order of the
-// tasks that come back. prefix is the path of the directory relative to the
-// project directory, and it is empty for the project directory itself: the
-// badge is the file name there and prefix/name above it. found reports whether
-// the method read a file, whether it parsed or not. The warning keys on the
-// leaf name, never on the badge, and a read failure and a parse failure of one
+// runs the parser on it. It assembles the parseInput at call time: the read
+// cache that reads the file is the port that the parser reads through, so
+// the read law covers the parser reads too. The format decides
+// what an empty file means. Every file that reads successfully reaches its
+// parser. A file that holds only whitespace reports a warning only when its
+// parser rejects that input. sortSourceTasks owns the order of the tasks that
+// come back. prefix is the path of the directory relative to the project
+// directory, and it is empty for the project directory itself: the badge is
+// the file name there and prefix/name above it. found reports whether the
+// method read a file, whether it parsed or not. The warning keys on the leaf
+// name, never on the badge, and a read failure and a parse failure of one
 // file produce the same warning.
 func (d *discovery) readSourceFile(src source, dir, prefix string) (tasks []Task, found bool, warn *Warning) {
 	for _, name := range src.Files {
@@ -444,12 +443,6 @@ func (d *discovery) readSourceFile(src source, dir, prefix string) (tasks []Task
 		if err != nil {
 			w := NewSourceWarning(src.ID, name, fmt.Sprintf("%s: %v", badge, err))
 			return nil, true, &w
-		}
-		if emptyFile(data) && src.ID != "npm" {
-			// JSON parses no empty document, so the npm source still reads
-			// its empty file and keeps its warning. For every other source
-			// the file was read, and the parent search stops here too.
-			return nil, true, nil
 		}
 		tasks, err := src.Parse(parseInput{
 			Files:          d.cache,
@@ -470,13 +463,6 @@ func (d *discovery) readSourceFile(src source, dir, prefix string) (tasks []Task
 		return tasks, true, nil
 	}
 	return nil, false, nil
-}
-
-// emptyFile reports whether data holds nothing but whitespace. Such a file
-// declares no tasks, so the seam reports it like a missing one, as the law of
-// readSourceFile states.
-func emptyFile(data []byte) bool {
-	return len(bytes.TrimSpace(data)) == 0
 }
 
 // sortSourceTasks returns the tasks of src in their listing order. A source

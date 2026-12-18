@@ -80,14 +80,14 @@ func TestDiscoverComposerTasks(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name: "empty file",
-			file: "",
-			want: nil,
+			name:    "empty file reports a warning",
+			file:    "",
+			wantErr: true,
 		},
 		{
-			name: "whitespace only file",
-			file: " \n\t ",
-			want: nil,
+			name:    "whitespace only file reports a warning",
+			file:    " \n\t ",
+			wantErr: true,
 		},
 		{
 			name: "no scripts object",

@@ -8,6 +8,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Fixed the npm registry verification step of the release pipeline. The
+  step retried the registry for 60 seconds, but a release can take minutes
+  to become visible on every package, and a failed `npx` caches an
+  incomplete dependency tree that the next attempt reads instead of the
+  registry. The verification now lives in `scripts/check-npm-registry.py`:
+  it polls every package with `npm view` on a fresh npm cache each round,
+  with an eight-minute budget, and runs the launcher once at the end. Both
+  the release and the republish workflows run it, the release one on Linux
+  and Windows.
+
 ## [0.10.1] - 2026-12-18
 
 ### Changed

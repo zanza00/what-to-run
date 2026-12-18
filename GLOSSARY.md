@@ -23,6 +23,12 @@ The frame owns its own geometry facts, and painting turns it into the
 string the view shows.
 *Avoid*: canvas, the compositor (that draws placed boxes)
 
+**Listing order**:
+The order in which the picker shows the tasks of one **Source**. A source
+keeps the listing of its own tool, as make and hatch do, or takes the
+alphabetical order of the task names.
+*Avoid*: display order (that is the registry order of the sources), sort order
+
 **Modal**:
 The keyboard state in which a box is open and captures the keys, with its own
 result behavior. The warning modal owns `d`, the theme modal owns the live
@@ -33,6 +39,12 @@ preview.
 A rendered box plus the cell where its first line starts on the frame. The
 caller owns the placement rule; the box owns the drawing.
 *Avoid*: overlay (that is the compositor that draws placed boxes)
+
+**Source**:
+A family of project files that declares the tasks of a project, such as the
+Makefile or the pyproject.toml of Hatch. Each source names the tool that reads
+it, its candidate files and its **Listing order**.
+*Avoid*: provider, integration, parser (the function that reads the files)
 
 **Warning**:
 A problem the picker reports without failing: a project file that cannot be

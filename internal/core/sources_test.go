@@ -60,12 +60,12 @@ func TestDiscoverSourceDoesNotSearchParentsForPackageJSON(t *testing.T) {
 }
 
 // TestRegistryInvariants pins the metadata that every built-in source carries:
-// IDs, labels, display files, candidate order, parse functions and parent
-// search. The test builds the registry from pure constructors, which proves that
-// the metadata needs no disk. It also runs the checks against broken fixtures,
-// so the failure messages are part of the test. The cases whose point is a
-// position keep their indices. Their comments state what that position
-// tests.
+// IDs, labels, display files, candidate order, parse functions, parent search
+// and keep order. The test builds the registry from pure constructors, which
+// proves that the metadata needs no disk. It also runs the checks against
+// broken fixtures, so the failure messages are part of the test. The cases
+// whose point is a position keep their indices. Their comments state what
+// that position tests.
 func TestRegistryInvariants(t *testing.T) {
 	if errs := checkRegistry(defaultSources()); len(errs) != 0 {
 		t.Fatalf("defaultSources() invariants = %v, want none", errs)
@@ -181,6 +181,11 @@ func TestRegistryInvariants(t *testing.T) {
 			want:   "SearchParents",
 		},
 		{
+			name:   "wrong keep order",
+			mutate: func(srcs []source) []source { sourceByID(srcs, "make").KeepOrder = false; return srcs },
+			want:   "KeepOrder",
+		},
+		{
 			name:   "missing parser",
 			mutate: func(srcs []source) []source { sourceByID(srcs, "npm").Parse = nil; return srcs },
 			want:   "nil parser",
@@ -259,6 +264,9 @@ func TestSourcesMatchesRegistry(t *testing.T) {
 		if info.SearchParents != want.searchParents {
 			t.Errorf("Sources()[%d].SearchParents = %v, want %v", i, info.SearchParents, want.searchParents)
 		}
+		if info.KeepOrder != want.keepOrder {
+			t.Errorf("Sources()[%d].KeepOrder = %v, want %v", i, info.KeepOrder, want.keepOrder)
+		}
 	}
 }
 
@@ -280,6 +288,7 @@ func TestSourcesReturnsCopies(t *testing.T) {
 		first[i].Label = "mutated"
 		first[i].DisplayFileOverride = "mutated"
 		first[i].SearchParents = !first[i].SearchParents
+		first[i].KeepOrder = !first[i].KeepOrder
 		for j := range first[i].Files {
 			first[i].Files[j] = "mutated"
 		}
@@ -294,10 +303,11 @@ func TestSourcesReturnsCopies(t *testing.T) {
 // registryOrder is the display order of the built-in sources. Each entry has
 // the stable ID, the label, the first candidate file that the source must
 // prefer, the display override that it must declare, the file that the empty
-// screen must show, and whether it searches the parent directories. The ID
-// names the tool, not the file: package.json scripts are "npm", whatever
-// package manager runs them. The table pins the order itself, so checkRegistry
-// fails on a source that is reordered, missing or extra.
+// screen must show, whether it searches the parent directories, and whether it
+// keeps the order of its parser. The ID names the tool, not the file:
+// package.json scripts are "npm", whatever package manager runs them. The
+// table pins the order itself, so checkRegistry fails on a source that is
+// reordered, missing or extra.
 var registryOrder = []struct {
 	id              string
 	label           string
@@ -305,6 +315,7 @@ var registryOrder = []struct {
 	displayOverride string
 	displayFile     string
 	searchParents   bool
+	keepOrder       bool
 }{
 	{id: "npm", label: "package.json", firstFile: "package.json", displayFile: "package.json"},
 	{
@@ -313,6 +324,7 @@ var registryOrder = []struct {
 		firstFile:       "GNUmakefile",
 		displayOverride: "Makefile",
 		displayFile:     "Makefile",
+		keepOrder:       true,
 	},
 	{
 		id:            "task",
@@ -367,6 +379,7 @@ var registryOrder = []struct {
 		firstFile:     "pyproject.toml",
 		displayFile:   "pyproject.toml",
 		searchParents: true,
+		keepOrder:     true,
 	},
 	{
 		id:            "tox",
@@ -440,9 +453,10 @@ func checkSourceIDs(srcs []source) []error {
 }
 
 // checkRegistry reports the invariants that a built-in registry must satisfy.
-// The IDs, order, labels, first files, display files and parent search match
-// registryOrder, the labels are unique, and every source has a parser. Two
-// sources may read the same file, so the file names are not unique.
+// The IDs, order, labels, first files, display files, parent search and keep
+// order match registryOrder, the labels are unique, and every source has a
+// parser. Two sources may read the same file, so the file names are not
+// unique.
 func checkRegistry(srcs []source) []error {
 	errs := checkSourceIDs(srcs)
 	if len(srcs) != len(registryOrder) {
@@ -491,6 +505,12 @@ func checkRegistry(srcs []source) []error {
 				errs = append(errs, fmt.Errorf(
 					"source %q: SearchParents = %v, want %v",
 					src.Label, src.SearchParents, want.searchParents,
+				))
+			}
+			if src.KeepOrder != want.keepOrder {
+				errs = append(errs, fmt.Errorf(
+					"source %q: KeepOrder = %v, want %v",
+					src.Label, src.KeepOrder, want.keepOrder,
 				))
 			}
 		}

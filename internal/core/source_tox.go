@@ -41,7 +41,7 @@ type toxConfig struct {
 // is not an environment shape is skipped. The winning file's name picks the
 // format: tox.ini and setup.cfg hold the INI form, a pyproject.toml keeps the
 // tables under [tool.tox] and a standalone tox.toml holds them at the root.
-func parseTox(in ParseInput) ([]Task, error) {
+func parseTox(in parseInput) ([]Task, error) {
 	if in.Name == "tox.ini" || in.Name == "setup.cfg" {
 		return parseToxIni(in.Name, in.Data)
 	}

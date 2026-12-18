@@ -22,7 +22,7 @@ func justfileSource() source {
 			Files:         []string{"justfile", "Justfile", ".justfile"},
 			SearchParents: true,
 		},
-		Parse: func(in ParseInput) ([]Task, error) {
+		Parse: func(in parseInput) ([]Task, error) {
 			// The parse cannot fail, so the seam always receives nil.
 			// parseJustfileFor keeps its own signature, because the package
 			// tests call it directly with an explicit goos.

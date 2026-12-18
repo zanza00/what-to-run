@@ -22,7 +22,7 @@ func composerSource() source {
 // hand. A script is a command string or an array of commands, and
 // scripts-descriptions overrides the description, which otherwise shows those
 // commands.
-func parseComposer(in ParseInput) ([]Task, error) {
+func parseComposer(in parseInput) ([]Task, error) {
 	var doc struct {
 		Scripts             map[string]any `json:"scripts"`
 		ScriptsDescriptions map[string]any `json:"scripts-descriptions"`

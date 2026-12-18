@@ -80,14 +80,14 @@ func (s SourceInfo) DisplayFile() string {
 	return s.Files[0]
 }
 
-// ParseInput is the input of one parse of a winning file. readSourceFile
+// parseInput is the input of one parse of a winning file. readSourceFile
 // assembles it at call time and hands it to the parser of the source. The
 // dependencies of a parser travel in this struct instead of closing over the
 // constructor of the source, so every constructor stays pure and the registry
 // needs no wiring. The settings of the rc file do not travel whole: a parser
 // reads only the one value it needs, and cannot see the disable list or the
 // rc tasks.
-type ParseInput struct {
+type parseInput struct {
 	// Files is the port that the parser reads through for sibling files,
 	// such as lock files and included files. It is the same read cache that
 	// read the winning file, so the read law covers the parser reads too.
@@ -123,9 +123,9 @@ type source struct {
 	SourceInfo
 
 	// Parse turns the winning file into tasks. readSourceFile assembles the
-	// ParseInput at call time and hands it over. The framework stamps
+	// parseInput at call time and hands it over. The framework stamps
 	// Task.Source, not the parser.
-	Parse func(ParseInput) ([]Task, error)
+	Parse func(parseInput) ([]Task, error)
 }
 
 // Settings is the part of the rc file that reaches task discovery.
@@ -152,7 +152,7 @@ type RCTask struct {
 
 // defaultSources returns the built-in sources in display order. The
 // constructors are pure: every dependency reaches the parsers at call time,
-// through the ParseInput that readSourceFile assembles.
+// through the parseInput that readSourceFile assembles.
 func defaultSources() []source {
 	return []source{
 		packageJSONSource(),
@@ -353,7 +353,7 @@ type discovery struct {
 
 	// packageManager is the package_manager setting of the rc file, empty
 	// when the rc file does not set it. Discover copies it here, and the
-	// package.json parser reads it from the ParseInput.
+	// package.json parser reads it from the parseInput.
 	packageManager string
 }
 
@@ -411,7 +411,7 @@ func discoverSource(files Files, src source, dir string) ([]Task, *Warning) {
 }
 
 // readSourceFile reads the first candidate file of src that exists in dir and
-// runs the parser on it. It assembles the ParseInput of the parse at call
+// runs the parser on it. It assembles the parseInput of the parse at call
 // time: the read cache that reads the file is the port that the parser reads
 // through, so the read law covers the parser reads too. This method owns the
 // law of the empty file: a file that holds only whitespace reports like a
@@ -445,7 +445,7 @@ func (d *discovery) readSourceFile(src source, dir, prefix string) (tasks []Task
 			// the file was read, and the parent search stops here too.
 			return nil, true, nil
 		}
-		tasks, err := src.Parse(ParseInput{
+		tasks, err := src.Parse(parseInput{
 			Files:          d.cache,
 			GOOS:           d.goos,
 			PackageManager: d.packageManager,

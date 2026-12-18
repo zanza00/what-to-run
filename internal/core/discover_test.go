@@ -258,7 +258,7 @@ func TestDiscoverSourcePassesFileNameToParser(t *testing.T) {
 			var gotData []byte
 			src := source{
 				SourceInfo: SourceInfo{ID: "probe", Label: "probe", Files: []string{"first.cfg", "second.cfg"}},
-				Parse: func(in ParseInput) ([]Task, error) {
+				Parse: func(in parseInput) ([]Task, error) {
 					gotDir, gotName, gotData = in.Dir, in.Name, in.Data
 					return nil, nil
 				},

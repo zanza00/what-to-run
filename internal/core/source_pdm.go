@@ -27,7 +27,7 @@ func pdmSource() source {
 // help text and otherwise from the raw body, which is display text and never
 // a promise of the executed command. An entry that is not a script shape is
 // skipped.
-func parsePdm(in ParseInput) ([]Task, error) {
+func parsePdm(in parseInput) ([]Task, error) {
 	var doc struct {
 		Tool struct {
 			Pdm struct {

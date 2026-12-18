@@ -30,7 +30,7 @@ func poeSource() source {
 // of the executed command. Task names that start with an underscore stay
 // hidden, because poe hides them from its own listing too. An entry that is
 // not a task shape is skipped.
-func parsePoe(in ParseInput) ([]Task, error) {
+func parsePoe(in parseInput) ([]Task, error) {
 	var doc struct {
 		Tool struct {
 			Poe struct {

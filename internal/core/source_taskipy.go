@@ -24,7 +24,7 @@ func taskipySource() source {
 // never a promise of the executed command. The variables and settings tables
 // under [tool.taskipy] declare no tasks, so this function does not read them.
 // An entry that is not a task shape is skipped.
-func parseTaskipy(in ParseInput) ([]Task, error) {
+func parseTaskipy(in parseInput) ([]Task, error) {
 	var doc struct {
 		Tool struct {
 			Taskipy struct {

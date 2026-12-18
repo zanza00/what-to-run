@@ -33,7 +33,7 @@ func hatchSource() source {
 // description comes from the environment's description and otherwise from the
 // raw script, which is display text and never a promise of the executed
 // command. An entry that is not a script shape is skipped.
-func parseHatch(in ParseInput) ([]Task, error) {
+func parseHatch(in parseInput) ([]Task, error) {
 	var doc struct {
 		Tool struct {
 			Hatch struct {

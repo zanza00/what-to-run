@@ -10,7 +10,7 @@ import (
 
 // packageJSONSource returns the source for the package.json of the project.
 // The package manager setting of the rc file reaches the parser at call time,
-// through the ParseInput.
+// through the parseInput.
 func packageJSONSource() source {
 	return source{
 		SourceInfo: SourceInfo{
@@ -24,7 +24,7 @@ func packageJSONSource() source {
 
 // parsePackageScripts returns the scripts that package.json declares. Each
 // script runs through the package manager in use.
-func parsePackageScripts(in ParseInput) ([]Task, error) {
+func parsePackageScripts(in parseInput) ([]Task, error) {
 	var pkg struct {
 		Scripts        map[string]string `json:"scripts"`
 		PackageManager string            `json:"packageManager"`

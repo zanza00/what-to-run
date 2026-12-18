@@ -22,7 +22,7 @@ func makeSource() source {
 }
 
 // parseMakeFile adapts parseMakeTargets to the parser signature of a source.
-func parseMakeFile(in ParseInput) ([]Task, error) {
+func parseMakeFile(in parseInput) ([]Task, error) {
 	return parseMakeTargets(in.Data), nil
 }
 

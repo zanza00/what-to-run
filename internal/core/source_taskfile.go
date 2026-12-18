@@ -31,7 +31,7 @@ func taskfileSource() source {
 			Files:         slices.Clone(taskfileNames),
 			SearchParents: true,
 		},
-		Parse: func(in ParseInput) ([]Task, error) {
+		Parse: func(in parseInput) ([]Task, error) {
 			// parseTaskfile keeps its own signature, because the package
 			// tests call it directly.
 			return parseTaskfile(in.Files, in.Dir, in.Data)

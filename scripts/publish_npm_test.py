@@ -168,6 +168,7 @@ class PublisherTest(unittest.TestCase):
     def test_publish_skips_versions_already_on_the_registry(self):
         packages = publisher.render("v1.2.3")
         with patch.object(publisher, "published", side_effect=[True, False, False, False, False, False, False]), \
+                patch.object(publisher, "npm_executable", return_value="npm"), \
                 patch.object(
                     publisher.subprocess, "run", return_value=MagicMock(returncode=0)
                 ) as run:
@@ -181,6 +182,7 @@ class PublisherTest(unittest.TestCase):
     def test_a_failed_publish_names_the_package(self):
         packages = {publisher.NAME: publisher.render("v1.2.3")[publisher.NAME]}
         with patch.object(publisher, "published", return_value=False), \
+                patch.object(publisher, "npm_executable", return_value="npm"), \
                 patch.object(
                     publisher.subprocess, "run", return_value=MagicMock(returncode=1)
                 ):
@@ -188,6 +190,19 @@ class PublisherTest(unittest.TestCase):
                 publisher.publish(packages, self.directory / "npm", provenance=False)
         self.assertIn("what-to-run@1.2.3", str(raised.exception))
         self.assertIn("exit code 1", str(raised.exception))
+
+    def test_published_asks_the_registry_for_the_exact_version(self):
+        package = publisher.render("v1.2.3")[publisher.NAME]
+        with patch.object(publisher, "npm_executable", return_value="/usr/bin/npm"), \
+                patch.object(publisher.subprocess, "run") as run:
+            run.return_value = MagicMock(returncode=0, stdout="1.2.3\n")
+            self.assertTrue(publisher.published(package))
+            run.return_value = MagicMock(returncode=0, stdout="1.2.2\n")
+            self.assertFalse(publisher.published(package))
+            run.return_value = MagicMock(returncode=1, stdout="")
+            self.assertFalse(publisher.published(package))
+        command = run.call_args.args[0]
+        self.assertEqual(command, ["/usr/bin/npm", "view", "what-to-run@1.2.3", "version"])
 
     def test_main_requests_provenance_only_on_github(self):
         checksums = self.directory / "checksums.txt"
@@ -223,6 +238,24 @@ class PublisherTest(unittest.TestCase):
         with patch("sys.argv", arguments), patch.object(publisher, "publish") as publish:
             publisher.main()
         publish.assert_called_once()
+
+
+class NpmExecutableTest(unittest.TestCase):
+    def setUp(self):
+        publisher.npm_executable.cache_clear()
+        self.addCleanup(publisher.npm_executable.cache_clear)
+
+    def test_resolves_the_executable_once(self):
+        with patch.object(publisher.shutil, "which", return_value="/usr/bin/npm") as which:
+            self.assertEqual(publisher.npm_executable(), "/usr/bin/npm")
+            self.assertEqual(publisher.npm_executable(), "/usr/bin/npm")
+        which.assert_called_once_with("npm")
+
+    def test_fails_naming_npm_when_the_path_has_no_npm(self):
+        with patch.object(publisher.shutil, "which", return_value=None), \
+                self.assertRaises(SystemExit) as raised:
+            publisher.npm_executable()
+        self.assertIn("npm", str(raised.exception))
 
 
 if __name__ == "__main__":

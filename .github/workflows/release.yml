@@ -357,9 +357,16 @@ jobs:
     # is nothing to verify then. This job cannot read
     # steps.credentials.outputs.npm_enabled. That output belongs to the
     # publish job, so the variable is read again here.
+    #
+    # The check lives in scripts/check-npm-registry.py. The republish
+    # workflow runs the same path at ref main. This job runs it at the tag
+    # commit.
     needs: publish
     if: vars.NPM_PUBLISH == 'true'
-    timeout-minutes: 10
+    # The verify step polls until the registry serves every package.
+    # scripts/check-npm-registry.py owns the poll budget. This timeout
+    # covers that budget.
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -368,30 +375,17 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - name: Install and run the published package
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+      - name: Verify the registry
         shell: bash
         env:
           RELEASE_TAG: ${{ github.ref_name }}
-        run: |
-          version="${RELEASE_TAG#v}"
-          # The registry is eventually consistent. A version can answer 404
-          # for a few seconds after the publish.
-          ready=""
-          # The counter only bounds the retries. No code reads its value.
-          for _attempt in $(seq 10); do
-            if npm view "what-to-run@$version" version >/dev/null 2>&1; then
-              ready=yes
-              break
-            fi
-            sleep 6
-          done
-          if [ -z "$ready" ]; then
-            echo "what-to-run@$version is not on the registry after 60 seconds." >&2
-            exit 1
-          fi
-          output=$(npx --yes "what-to-run@$version" --version)
-          echo "$output"
-          test "$output" = "wtr $version"
+        run: python scripts/check-npm-registry.py --tag "$RELEASE_TAG"

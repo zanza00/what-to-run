@@ -27,11 +27,11 @@ func miseSource() source {
 // run commands when the table does not declare one, and the parser keeps a
 // table without a run, because a depends-only task is still runnable. An
 // entry whose value is neither a string nor a table is skipped.
-func parseMise(_, _ string, data []byte) ([]Task, error) {
+func parseMise(in ParseInput) ([]Task, error) {
 	var doc struct {
 		Tasks map[string]any `toml:"tasks"`
 	}
-	if err := toml.Unmarshal(data, &doc); err != nil {
+	if err := toml.Unmarshal(in.Data, &doc); err != nil {
 		return nil, err
 	}
 

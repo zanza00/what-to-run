@@ -23,7 +23,7 @@ var taskfileNames = []string{
 // the eight default Taskfile names that exists, in the order that go-task
 // itself searches. Like task, it also looks in the parent directories of the
 // project directory.
-func taskfileSource(files Files) source {
+func taskfileSource() source {
 	return source{
 		SourceInfo: SourceInfo{
 			ID:            "task",
@@ -31,8 +31,10 @@ func taskfileSource(files Files) source {
 			Files:         slices.Clone(taskfileNames),
 			SearchParents: true,
 		},
-		Parse: func(dir, _ string, data []byte) ([]Task, error) {
-			return parseTaskfile(files, dir, data)
+		Parse: func(in ParseInput) ([]Task, error) {
+			// parseTaskfile keeps its own signature, because the package
+			// tests call it directly.
+			return parseTaskfile(in.Files, in.Dir, in.Data)
 		},
 	}
 }

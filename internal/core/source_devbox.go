@@ -20,13 +20,13 @@ func devboxSource() source {
 // string or an array of commands, and the description shows those commands.
 // The parser ignores shell.init_hook and the rest of the file, and it skips a
 // script without usable commands.
-func parseDevbox(_, _ string, data []byte) ([]Task, error) {
+func parseDevbox(in ParseInput) ([]Task, error) {
 	var doc struct {
 		Shell struct {
 			Scripts map[string]any `json:"scripts"`
 		} `json:"shell"`
 	}
-	if err := unmarshalJSONC(data, &doc); err != nil {
+	if err := unmarshalJSONC(in.Data, &doc); err != nil {
 		return nil, err
 	}
 

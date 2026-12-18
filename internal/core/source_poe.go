@@ -30,7 +30,7 @@ func poeSource() source {
 // of the executed command. Task names that start with an underscore stay
 // hidden, because poe hides them from its own listing too. An entry that is
 // not a task shape is skipped.
-func parsePoe(_, name string, data []byte) ([]Task, error) {
+func parsePoe(in ParseInput) ([]Task, error) {
 	var doc struct {
 		Tool struct {
 			Poe struct {
@@ -39,7 +39,7 @@ func parsePoe(_, name string, data []byte) ([]Task, error) {
 		} `toml:"tool"`
 		Tasks map[string]any `toml:"tasks"`
 	}
-	if err := toml.Unmarshal(data, &doc); err != nil {
+	if err := toml.Unmarshal(in.Data, &doc); err != nil {
 		return nil, err
 	}
 
@@ -47,7 +47,7 @@ func parsePoe(_, name string, data []byte) ([]Task, error) {
 	// poe_tasks.toml makes the tool.poe namespace optional, so its tasks may
 	// also sit at the top level.
 	tasks := doc.Tool.Poe.Tasks
-	if tasks == nil && name != "pyproject.toml" {
+	if tasks == nil && in.Name != "pyproject.toml" {
 		tasks = doc.Tasks
 	}
 

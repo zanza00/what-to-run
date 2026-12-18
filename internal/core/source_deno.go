@@ -20,11 +20,11 @@ func denoSource() source {
 // object with a command and an optional description. The description shows
 // the command when the object does not declare one. An entry without a
 // usable command is skipped.
-func parseDeno(_, _ string, data []byte) ([]Task, error) {
+func parseDeno(in ParseInput) ([]Task, error) {
 	var doc struct {
 		Tasks map[string]any `json:"tasks"`
 	}
-	if err := unmarshalJSONC(data, &doc); err != nil {
+	if err := unmarshalJSONC(in.Data, &doc); err != nil {
 		return nil, err
 	}
 

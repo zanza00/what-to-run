@@ -22,8 +22,8 @@ func makeSource() source {
 }
 
 // parseMakeFile adapts parseMakeTargets to the parser signature of a source.
-func parseMakeFile(_, _ string, data []byte) ([]Task, error) {
-	return parseMakeTargets(data), nil
+func parseMakeFile(in ParseInput) ([]Task, error) {
+	return parseMakeTargets(in.Data), nil
 }
 
 // makeTargetRe matches a target line of a Makefile: a name at the start of the

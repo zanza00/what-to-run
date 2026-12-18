@@ -259,7 +259,7 @@ tasks:
 			dir := t.TempDir()
 			writeFile(t, dir, "Taskfile.yml", tt.in)
 
-			got, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+			got, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 			if warn != nil {
 				t.Fatalf("discoverSource() error = %v", warn)
 			}
@@ -554,7 +554,7 @@ tasks:
 			}
 			writeFile(t, dir, "Taskfile.yml", tt.root)
 
-			got, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+			got, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 			if warn != nil {
 				t.Fatalf("discoverSource() error = %v", warn)
 			}
@@ -597,11 +597,11 @@ func TestDiscoverTaskfileIncludeCycle(t *testing.T) {
 	writeFile(t, dir, "a/Taskfile.yml", "includes:\n  b: ../b/Taskfile.yml\ntasks:\n  one:\n    desc: From a\n")
 	writeFile(t, dir, "b/Taskfile.yml", "includes:\n  a: ../a/Taskfile.yml\ntasks:\n  two:\n    desc: From b\n")
 
-	first, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+	first, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
-	second, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+	second, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("second discoverSource() error = %v", warn)
 	}
@@ -625,7 +625,7 @@ func TestDiscoverTaskfileIncludeCycle(t *testing.T) {
 func TestDiscoverTaskfileIncludesFixture(t *testing.T) {
 	const dir = "testdata/taskfile-includes"
 
-	got, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+	got, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -648,7 +648,7 @@ func TestDiscoverTaskfileBadYAML(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "Taskfile.yml", "tasks:\n  build: [\n")
 
-	tasks, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 	if warn == nil {
 		t.Fatalf("discoverSource() = %+v, nil; want a parse error", tasks)
 	}
@@ -666,7 +666,7 @@ func TestDiscoverTaskfileFirstFileWins(t *testing.T) {
 	writeFile(t, dir, "Taskfile.dist.yml", "tasks:\n  dist-only:\n    desc: From the dist file\n")
 	writeFile(t, dir, "Taskfile.yml", "tasks:\n  local-only:\n    desc: From the local file\n")
 
-	tasks, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -683,7 +683,7 @@ func TestDiscoverTaskfileDistFallback(t *testing.T) {
 	dir := t.TempDir()
 	writeFile(t, dir, "Taskfile.dist.yml", "tasks:\n  build:\n    desc: Build from the dist file\n")
 
-	tasks, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), dir)
+	tasks, warn := discoverSource(osFiles{}, taskfileSource(), dir)
 	if warn != nil {
 		t.Fatalf("discoverSource() error = %v", warn)
 	}
@@ -694,7 +694,7 @@ func TestDiscoverTaskfileDistFallback(t *testing.T) {
 }
 
 func TestDiscoverTaskfileMissingFile(t *testing.T) {
-	got, warn := discoverSource(osFiles{}, taskfileSource(osFiles{}), t.TempDir())
+	got, warn := discoverSource(osFiles{}, taskfileSource(), t.TempDir())
 	if warn != nil || got != nil {
 		t.Errorf("discoverSource() on an empty dir = %v, %v; want nil, nil", got, warn)
 	}
@@ -708,7 +708,7 @@ func TestTaskfileSourceFiles(t *testing.T) {
 		"Taskfile.dist.yml", "taskfile.dist.yml",
 		"Taskfile.dist.yaml", "taskfile.dist.yaml",
 	}
-	if got := taskfileSource(osFiles{}).Files; !reflect.DeepEqual(got, want) {
-		t.Errorf("taskfileSource(osFiles{}).Files = %v, want %v", got, want)
+	if got := taskfileSource().Files; !reflect.DeepEqual(got, want) {
+		t.Errorf("taskfileSource().Files = %v, want %v", got, want)
 	}
 }

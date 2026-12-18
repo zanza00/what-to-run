@@ -24,7 +24,7 @@ func taskipySource() source {
 // never a promise of the executed command. The variables and settings tables
 // under [tool.taskipy] declare no tasks, so this function does not read them.
 // An entry that is not a task shape is skipped.
-func parseTaskipy(_, _ string, data []byte) ([]Task, error) {
+func parseTaskipy(in ParseInput) ([]Task, error) {
 	var doc struct {
 		Tool struct {
 			Taskipy struct {
@@ -32,7 +32,7 @@ func parseTaskipy(_, _ string, data []byte) ([]Task, error) {
 			} `toml:"taskipy"`
 		} `toml:"tool"`
 	}
-	if err := toml.Unmarshal(data, &doc); err != nil {
+	if err := toml.Unmarshal(in.Data, &doc); err != nil {
 		return nil, err
 	}
 

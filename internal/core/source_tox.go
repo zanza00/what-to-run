@@ -41,27 +41,27 @@ type toxConfig struct {
 // is not an environment shape is skipped. The winning file's name picks the
 // format: tox.ini and setup.cfg hold the INI form, a pyproject.toml keeps the
 // tables under [tool.tox] and a standalone tox.toml holds them at the root.
-func parseTox(_, name string, data []byte) ([]Task, error) {
-	if name == "tox.ini" || name == "setup.cfg" {
-		return parseToxIni(name, data)
+func parseTox(in ParseInput) ([]Task, error) {
+	if in.Name == "tox.ini" || in.Name == "setup.cfg" {
+		return parseToxIni(in.Name, in.Data)
 	}
 
 	// pyproject.toml keeps the tox configuration under [tool.tox]. A
 	// standalone tox.toml holds the same tables at the root, without the
 	// prefix.
 	var conf toxConfig
-	if name == "pyproject.toml" {
+	if in.Name == "pyproject.toml" {
 		var doc struct {
 			Tool struct {
 				Tox toxConfig `toml:"tox"`
 			} `toml:"tool"`
 		}
-		if err := toml.Unmarshal(data, &doc); err != nil {
+		if err := toml.Unmarshal(in.Data, &doc); err != nil {
 			return nil, err
 		}
 		conf = doc.Tool.Tox
 	} else {
-		if err := toml.Unmarshal(data, &conf); err != nil {
+		if err := toml.Unmarshal(in.Data, &conf); err != nil {
 			return nil, err
 		}
 	}

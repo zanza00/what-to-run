@@ -12,7 +12,8 @@ import (
 
 // hatchSource returns the source for the pyproject.toml of the project. The
 // source searches the parent directories, because Hatch walks up to find the
-// pyproject.toml.
+// pyproject.toml. It keeps the order of its parser, because the sorted loops
+// list the environments and then the scripts of each one.
 func hatchSource() source {
 	return source{
 		SourceInfo: SourceInfo{
@@ -20,6 +21,7 @@ func hatchSource() source {
 			Label:         "Hatch scripts",
 			Files:         []string{"pyproject.toml"},
 			SearchParents: true,
+			KeepOrder:     true,
 		},
 		Parse: parseHatch,
 	}

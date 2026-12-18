@@ -66,6 +66,12 @@ type SourceInfo struct {
 	// directory after the directory itself, as just and task do. It is false
 	// for every other source, because their files are directory-local.
 	SearchParents bool
+
+	// KeepOrder keeps the order that the parser returns, and the framework
+	// does not sort the tasks by name. Make and hatch set it, because their
+	// parser order is the listing of the tool itself. It is false for every
+	// other source.
+	KeepOrder bool
 }
 
 // DisplayFile returns the file that the empty screen shows: DisplayFileOverride
@@ -473,13 +479,12 @@ func emptyFile(data []byte) bool {
 	return len(bytes.TrimSpace(data)) == 0
 }
 
-// sortSourceTasks returns the tasks of src in the order that the picker shows
-// them: sorted by name. The make source keeps the order of its file, because
-// a Makefile lists its targets in that order. The hatch source also keeps
-// the order of its parser: its sorted loops list the environments and then
-// the scripts of each one.
+// sortSourceTasks returns the tasks of src in their listing order. A source
+// that declares KeepOrder keeps the order that its parser returns, because
+// that order is the listing of the tool itself, as the Makefile targets and
+// the hatch environments are. Every other source sorts its tasks by name.
 func sortSourceTasks(src source, tasks []Task) []Task {
-	if src.ID == "make" || src.ID == "hatch" {
+	if src.KeepOrder {
 		return tasks
 	}
 	slices.SortStableFunc(tasks, func(a, b Task) int {

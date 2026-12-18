@@ -8,7 +8,8 @@ import (
 
 // makeSource returns the source for make targets. The source reads the first of
 // GNUmakefile, makefile and Makefile that exists, which is the order that make
-// itself uses.
+// itself uses. It keeps the order of the targets in the file, because that
+// order is the listing of make.
 func makeSource() source {
 	return source{
 		SourceInfo: SourceInfo{
@@ -16,6 +17,7 @@ func makeSource() source {
 			Label:               "Makefile",
 			DisplayFileOverride: "Makefile",
 			Files:               []string{"GNUmakefile", "makefile", "Makefile"},
+			KeepOrder:           true,
 		},
 		Parse: parseMakeFile,
 	}

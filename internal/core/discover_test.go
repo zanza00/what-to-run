@@ -710,54 +710,51 @@ func TestEmptyFile(t *testing.T) {
 	}
 }
 
-// TestSortSourceTasks pins the seam's order: the tasks of a source arrive
-// sorted by name. The make source keeps the order of its file, and the hatch
-// source keeps the order of its environments, because both orders are the
-// tools' own listings.
+// TestSortSourceTasks pins the listing order of the seam: the tasks of a
+// source arrive sorted by name, unless the source declares KeepOrder. The
+// cases set the field on synthetic sources, so no source ID enters the test.
+// The registry table in sources_test.go pins that make and hatch set it.
 func TestSortSourceTasks(t *testing.T) {
 	tests := []struct {
-		name string
-		id   string
-		in   []Task
-		want []Task
+		name      string
+		keepOrder bool
+		in        []Task
+		want      []Task
 	}{
 		{
 			name: "tasks arrive sorted by name",
-			id:   "deno",
 			in:   []Task{{Name: "test"}, {Name: "build"}, {Name: "fmt"}},
 			want: []Task{{Name: "build"}, {Name: "fmt"}, {Name: "test"}},
 		},
 		{
 			name: "sorting keeps every task whole",
-			id:   "poe",
 			in:   []Task{{Name: "zzz", Desc: "the z task"}, {Name: "aaa", Desc: "the a task"}},
 			want: []Task{{Name: "aaa", Desc: "the a task"}, {Name: "zzz", Desc: "the z task"}},
 		},
 		{
 			name: "no tasks stay no tasks",
-			id:   "deno",
 			in:   nil,
 			want: nil,
 		},
 		{
-			name: "make keeps the order of the file",
-			id:   "make",
-			in:   []Task{{Name: "build"}, {Name: "test"}, {Name: "clean"}, {Name: "run"}},
-			want: []Task{{Name: "build"}, {Name: "test"}, {Name: "clean"}, {Name: "run"}},
+			name:      "keep order returns the parser order unchanged",
+			keepOrder: true,
+			in:        []Task{{Name: "build"}, {Name: "test"}, {Name: "clean"}, {Name: "run"}},
+			want:      []Task{{Name: "build"}, {Name: "test"}, {Name: "clean"}, {Name: "run"}},
 		},
 		{
-			name: "hatch keeps the order of the environments",
-			id:   "hatch",
-			in:   []Task{{Name: "default:z"}, {Name: "default-dev:a"}},
-			want: []Task{{Name: "default:z"}, {Name: "default-dev:a"}},
+			name:      "keep order returns colon-separated names unchanged",
+			keepOrder: true,
+			in:        []Task{{Name: "default:z"}, {Name: "default-dev:a"}},
+			want:      []Task{{Name: "default:z"}, {Name: "default-dev:a"}},
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			src := source{SourceInfo: SourceInfo{ID: tt.id}}
+			src := source{SourceInfo: SourceInfo{KeepOrder: tt.keepOrder}}
 			got := sortSourceTasks(src, tt.in)
 			if !reflect.DeepEqual(got, tt.want) {
-				t.Errorf("sortSourceTasks(%q) = %+v, want %+v", tt.id, got, tt.want)
+				t.Errorf("sortSourceTasks(KeepOrder=%v) = %+v, want %+v", tt.keepOrder, got, tt.want)
 			}
 		})
 	}

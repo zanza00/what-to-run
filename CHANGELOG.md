@@ -11,11 +11,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Release commits and package metadata now use one maintainer email
-- The picker now reports a warning when a `devbox.json`, `composer.json` or
-  `deno.json` file is empty or holds only whitespace. These sources stayed
-  silent before. The `task` source reports a warning when a `Taskfile.yml`
-  holds only whitespace that contains a tab. Empty TOML, INI, make and just
-  files stay silent, and an empty `package.json` keeps its warning.
+- The picker now reports a warning when a `devbox.json`, `composer.json`,
+  `deno.json` or `deno.jsonc` file is empty or holds only whitespace. These
+  sources stayed silent before. The `task` source reports a warning when a
+  Taskfile holds only whitespace that contains a tab. Empty TOML, INI, make
+  and just files stay silent. An empty `package.json` keeps its warning.
 
 ### Fixed
 

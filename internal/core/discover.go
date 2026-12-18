@@ -419,15 +419,15 @@ func discoverSource(files Files, src source, dir string) ([]Task, *Warning) {
 // runs the parser on it. It assembles the parseInput of the parse at call
 // time: the read cache that reads the file is the port that the parser reads
 // through, so the read law covers the parser reads too. The format decides
-// what an empty file means: every file that exists reaches its parser, and a
-// file that holds only whitespace keeps a warning only when the format parses
-// no empty document. sortSourceTasks owns the order of the tasks that come
-// back. prefix is the path of the directory relative to the project directory,
-// and it is empty for the project directory itself: the badge is the file name
-// there and prefix/name above it. found reports whether the method read a
-// file, whether it parsed or not. The warning keys on the leaf name, never on
-// the badge, and a read failure and a parse failure of one file produce the
-// same warning.
+// what an empty file means. Every file that reads successfully reaches its
+// parser. A file that holds only whitespace reports a warning only when its
+// parser rejects that input. sortSourceTasks owns the order of the tasks that
+// come back. prefix is the path of the directory relative to the project
+// directory, and it is empty for the project directory itself: the badge is
+// the file name there and prefix/name above it. found reports whether the
+// method read a file, whether it parsed or not. The warning keys on the leaf
+// name, never on the badge, and a read failure and a parse failure of one
+// file produce the same warning.
 func (d *discovery) readSourceFile(src source, dir, prefix string) (tasks []Task, found bool, warn *Warning) {
 	for _, name := range src.Files {
 		path := filepath.Join(dir, name)

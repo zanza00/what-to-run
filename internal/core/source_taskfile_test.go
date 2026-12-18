@@ -204,7 +204,7 @@ includes:
 
 // TestDiscoverTaskfile drives the seam for the two facts that the seam owns:
 // the order of the tasks and the report of a file that holds only whitespace.
-// YAML rejects the whitespace that holds a tab, so that file keeps its parse
+// YAML rejects whitespace that contains a tab, so that file keeps its parse
 // failure as a warning. The description of a cmds list stays a fact of the
 // parser, and its case sits here because its document declares two tasks, so
 // the want needs the order of the seam.
@@ -250,7 +250,7 @@ tasks:
 			},
 		},
 		{
-			name:    "whitespace-only file with a tab reports a warning",
+			name:    "whitespace-only file that contains a tab reports a warning",
 			in:      " \n\t\n",
 			wantErr: true,
 		},

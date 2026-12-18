@@ -735,11 +735,12 @@ func TestSortSourceTasks(t *testing.T) {
 	}
 }
 
-// TestDiscoverSourceEmptyFileLikeMissing pins the seam's first law through a
-// source that searches parents: a file that holds only whitespace reports
-// like a missing one with no tasks and no warning, and the search does not
-// continue above it, because a file was read.
-func TestDiscoverSourceEmptyFileLikeMissing(t *testing.T) {
+// TestDiscoverSourceEmptyFileStopsParentSearch pins where the parent search
+// stops through a source that searches parents. The search stops at the
+// nearest file that was read, even when that file declares no tasks. The
+// empty and whitespace-only documents stay silent because the TOML format
+// parses them.
+func TestDiscoverSourceEmptyFileStopsParentSearch(t *testing.T) {
 	tests := []struct {
 		name     string
 		emptyDoc string

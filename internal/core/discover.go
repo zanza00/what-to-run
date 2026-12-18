@@ -410,15 +410,16 @@ func (d *discovery) discoverSource(src source) ([]Task, *Warning) {
 // state of one Discover for this source alone, so the read law and the
 // parent levels hold for the single source as they hold for the sources of
 // the registry. The package tests run one source at a time through this
-// seam.
+// seam. A test that needs a non-default call-time value builds the state
+// directly, the way Discover does.
 func discoverSource(files Files, src source, dir string) ([]Task, *Warning) {
 	return newDiscovery(files, dir).discoverSource(src)
 }
 
 // readSourceFile reads the first candidate file of src that exists in dir and
-// runs the parser on it. It assembles the parseInput of the parse at call
-// time: the read cache that reads the file is the port that the parser reads
-// through, so the read law covers the parser reads too. The format decides
+// runs the parser on it. It assembles the parseInput at call time: the read
+// cache that reads the file is the port that the parser reads through, so
+// the read law covers the parser reads too. The format decides
 // what an empty file means. Every file that reads successfully reaches its
 // parser. A file that holds only whitespace reports a warning only when its
 // parser rejects that input. sortSourceTasks owns the order of the tasks that

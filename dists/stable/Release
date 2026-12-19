@@ -2,28 +2,28 @@ Origin: zanza00
 Label: what-to-run
 Suite: stable
 Codename: stable
-Date: Fri, 18 Dec 2026 21:37:38 UTC
+Date: Sat, 19 Dec 2026 00:09:20 UTC
 Architectures: amd64 arm64
 Components: main
 Description: Task picker for the commands you can never remember in a repository
 MD5Sum:
- c471aba23c1033c8811437f8ce5131a2 532 main/binary-amd64/Packages
- 1a6edc1ea15966aec2a6164aa787cb14 389 main/binary-amd64/Packages.gz
+ d05c54a6e319bc468bc3c7a92e8c142f 532 main/binary-amd64/Packages
+ dfb634d939d8ac2313a5d6deedf97a78 388 main/binary-amd64/Packages.gz
  37b7f57f6ca83a3dc715e5fb4e8ef6cd 168 main/binary-amd64/Release
- 70accfd5b0b6bca9ed5329dd73fa3da4 532 main/binary-arm64/Packages
- 7df6f6ee8907e0d429ae88e8b0f798d4 387 main/binary-arm64/Packages.gz
+ f23f7a053775caa68dc94c00e8935766 532 main/binary-arm64/Packages
+ 58386cea02c124af720ec7d7a3229462 389 main/binary-arm64/Packages.gz
  a51b4691ab2137c0d93307e8c60fbe09 168 main/binary-arm64/Release
 SHA1:
- 82d59fd9649b9891f05e3c4cfc9b003260d8ae45 532 main/binary-amd64/Packages
- 0bae715daa2c1374b3f69148b7396d9bf0dbdd4e 389 main/binary-amd64/Packages.gz
+ a1678f68d29c33f0f1cd56ad48d13d6c662cb6b9 532 main/binary-amd64/Packages
+ 0e70ed17abb2c7f11c85c75b2f2832cf88f95ff9 388 main/binary-amd64/Packages.gz
  84fc2c48e3254f4cd35f4b49f8d0c587b8a9c248 168 main/binary-amd64/Release
- 51a2550d2d9e726c3080edd27bfefadf32826d75 532 main/binary-arm64/Packages
- 3899631d05ee4da70dd861a05f45801224a2339c 387 main/binary-arm64/Packages.gz
+ 4528025c5f4bcd57c5e5dc91937a279217ff2d92 532 main/binary-arm64/Packages
+ a63a52d8fefc8e62ed0ba3904c4d37704e04d002 389 main/binary-arm64/Packages.gz
  37828536ba91ca1d63bcd07e708e0680e6a064a7 168 main/binary-arm64/Release
 SHA256:
- 2bab505d13a677273844a377260251425fb0f707d0de55193cff77f27f68a052 532 main/binary-amd64/Packages
- 33a7e15a145c9cf38b928f818ef58862d0ac312b4dc6e0fd7f2170609fa022c1 389 main/binary-amd64/Packages.gz
+ 44e3052eb4a9e3293fbbe49e86f397a3319d1e5caca142cd0a5cd1ecb8503b9a 532 main/binary-amd64/Packages
+ 6b8b76d47ac8d9adfff50cd2cc3a9c754a9e44feb1f07e0a3611045d65a878a7 388 main/binary-amd64/Packages.gz
  5d365fff681f83bf7571adb23a6e4212af867353dd28274efb9681172ece579d 168 main/binary-amd64/Release
- 76299e2e658b466967285bf8675a14976ab926ce596bfaaf7951c16ee064e094 532 main/binary-arm64/Packages
- 75cb51b6d6617cc811197cacfe9a24c24575a96a87ce0bad7eca52c6ede82b3b 387 main/binary-arm64/Packages.gz
+ f1ccf0c1f7b42e7e5ae4c9806583146db763b004929f0612ee3400cd3ae65905 532 main/binary-arm64/Packages
+ 3af089aa81cbb32f72d752b36f6f91d26c28494f0b4db6828138bb7e8f500695 389 main/binary-arm64/Packages.gz
  d94c0fb34f28fcbad47cda156adecf4bfb22ebdb66e63ebbec88984508015736 168 main/binary-arm64/Release

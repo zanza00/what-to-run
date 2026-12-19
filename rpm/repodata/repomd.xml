@@ -1,28 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <repomd xmlns="http://linux.duke.edu/metadata/repo" xmlns:rpm="http://linux.duke.edu/metadata/rpm">
-  <revision>v0.10.1</revision>
+  <revision>v0.10.2</revision>
   <data type="primary">
-    <checksum type="sha256">0aa0dabd651a644ccb8221e9a0239a4d3de0c7d65a8e70b5836716c992bf358c</checksum>
-    <open-checksum type="sha256">2ee965044403553649ea4054e321b20f54093a6bb64a89b2ef8e670cff2800ec</open-checksum>
+    <checksum type="sha256">98f1f9626a984dbad2c308e229b3b0cbb5e1215cba754f5eed783ad1866f768f</checksum>
+    <open-checksum type="sha256">b0c0086d0dbe6c1cfd3ca8fa87216d2d078f77e50fe5c1f11031a2d27e82375c</open-checksum>
     <location href="repodata/primary.xml.gz"/>
-    <timestamp>1797634596</timestamp>
-    <size>1362</size>
-    <open-size>10075</open-size>
+    <timestamp>1797638960</timestamp>
+    <size>1516</size>
+    <open-size>12549</open-size>
   </data>
   <data type="filelists">
-    <checksum type="sha256">b2c9e6ec2074972657e254e2b8e8bc36d36e288d1490c7c7a0e04c7a2fafbb06</checksum>
-    <open-checksum type="sha256">ca9ded6f1b11e12188b532231bce755a9f70008f1bce4e9514e5981da6738c3a</open-checksum>
+    <checksum type="sha256">c30dadc254505c58e4f057076fae4dc642ba81792a51dcfad35a28749f5c92f2</checksum>
+    <open-checksum type="sha256">5f726fbf5fb4165a7c1721a5f2acae98b87fdbe84ecef9f17d4cb012ca80bd54</open-checksum>
     <location href="repodata/filelists.xml.gz"/>
-    <timestamp>1797634596</timestamp>
-    <size>573</size>
-    <open-size>1717</open-size>
+    <timestamp>1797638960</timestamp>
+    <size>661</size>
+    <open-size>2117</open-size>
   </data>
   <data type="other">
-    <checksum type="sha256">32725259a1e62bbfb29ed7416ac073d3ed57cb73171aeea6ae7fa0bb39c3e288</checksum>
-    <open-checksum type="sha256">d8d05de763eec05456b39fdcc54749b1ea4c19e3b0cad8e62e2c853ecd5bf4c7</open-checksum>
+    <checksum type="sha256">32f150f75b8b058f024af9b9f8d528262ef2c0774f6116a30cb1b2843c35f043</checksum>
+    <open-checksum type="sha256">ac1a4bb9b2f51c474d516f46801b3cfc3b787c46e0529a46232611404dea4ee3</open-checksum>
     <location href="repodata/other.xml.gz"/>
-    <timestamp>1797634596</timestamp>
-    <size>551</size>
-    <open-size>1489</open-size>
+    <timestamp>1797638960</timestamp>
+    <size>639</size>
+    <open-size>1833</open-size>
   </data>
 </repomd>

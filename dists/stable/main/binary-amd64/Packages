@@ -1,15 +1,15 @@
 Package: what-to-run
-Version: 0.10.1
+Version: 0.10.2
 Architecture: amd64
 Maintainer: Simone Picciani <gh@simonepicciani.it>
 Installed-Size: 5908
 Homepage: https://github.com/zanza00/what-to-run
 Priority: optional
 Section: utils
-Filename: pool/main/w/what-to-run/what-to-run_0.10.1_amd64.deb
+Filename: pool/main/w/what-to-run/what-to-run_0.10.2_amd64.deb
 Size: 2426882
-SHA256: a50927b329544dd4f30b690e3b2e5fa3c3f02dce08a3e372c8596e921d786e10
-SHA1: 87df40881e219a7232034f052b24df6dd8f2f5a4
-MD5sum: cdb15cf6a3e2c73870bb958683ab0535
+SHA256: 19fd71a03d253ffd5b12159a2ac77da5532194adb534eaeb32b1b5152c65e402
+SHA1: 55c78d1dec3e2ea75eaa222abfb3bf2149bcb373
+MD5sum: 528a33222053394d7e2f1cfa8a40f84e
 Description: Task picker for the commands you can never remember in a repository
 
